@@ -1,0 +1,139 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% if page == 'directory' %}
+<header class="page-heading">
+  <h1>Courses</h1>
+  <a class="button primary-action" href="{{ url_for('course_form') }}">{{ icon('plus') }} Create course</a>
+</header>
+<form class="catalog-filter card" method="get">
+  <label>Search courses<input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Name, code or keyword"></label>
+  <label>Semester<select name="term"><option value="">All semesters</option>
+    {% for term in terms %}<option {% if term==request.args.get('term') %}selected{% endif %}>{{ term }}</option>{% endfor %}
+  </select></label>
+  <label>Show<select name="state">
+    {% for val,label in [('active','Active and unassigned'),('all','All courses'),('archived','Archived'),('unassigned','Unassigned only')] %}
+    <option value="{{ val }}" {% if state==val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select></label>
+  <button>Filter</button><a href="{{ url_for('directory') }}">Reset</a>
+</form>
+<div class="course-grid">
+{% for c in catalog %}
+  <a class="card catalog-item cover-{{ c.color }}" href="{{ url_for('course',key=c.id) }}">
+    <strong>{{ c.course_code }} · {{ c.semester }}</strong>
+    <h2 dir="auto">{{ c.name }}</h2>
+    <span>{{ c.total }} {{ 'session' if c.total==1 else 'sessions' }} · {{ 'Archived' if c.archived else c.live|string ~ ' open' }}</span>
+    {{ icon('arrow-up-right') }}
+  </a>
+{% endfor %}
+</div>
+{% if not catalog and state!='unassigned' %}
+<section class="empty"><h2>{{ 'No matching courses' if request.args else 'Create your first course' }}</h2>
+<p>{{ 'Try another search or reset the filters.' if request.args else 'Create a course to share one roster across lessons, or use a group below.' }}</p></section>
+{% endif %}
+{% if groups or state=='unassigned' %}
+<h2 class="section-title">Unassigned sessions</h2>
+<p>Keep a shared roster by creating a course from its entire group. To move just one lesson into another course, choose Assign.</p>
+{% for group in groups.values() %}
+<section class="card lesson-group">
+  <a href="{{ url_for('course_form',from_session=group[0].code) }}">Create course from this group {{ icon('arrow-up-right') }}</a>
+  {% for s in group %}
+  <div class="lesson-row">
+    <a class="meeting" href="{{ url_for('detail',code=s.code) }}"><bdi>{{ s.title }}</bdi><code>{{ s.code }}</code></a>
+    <a class="button secondary" href="{{ url_for('assign',code=s.code) }}">Assign</a>
+  </div>
+  {% endfor %}
+</section>
+{% else %}<p class="empty">No unassigned sessions found.</p>{% endfor %}
+{% endif %}
+
+{% elif page == 'course_form' %}
+<a href="{{ url_for('course',key=course.id) if course else url_for('directory') }}">Cancel</a>
+<h1>{{ 'Edit course' if course else 'Create course' }}</h1>
+{% if old %}<p>This includes all {{ old.total }} sessions sharing the roster of <bdi>{{ old.title }}</bdi>, including any hidden by filters.</p>{% endif %}
+{% set data = request.form if request.method=='POST' else course or {} %}
+<form method="post" class="card catalog-form">
+  {{ csrf() }}
+  <label>Course name<input name="name" required maxlength="120" value="{{ data.get('name',old.title if old else '') }}"></label>
+  <div class="term-fields">
+    <label>Course code<input name="course_code" required maxlength="40" value="{{ data.get('course_code','') }}" placeholder="CS101"></label>
+    <label>Semester<input name="semester" required maxlength="60" value="{{ data.get('semester','') }}" placeholder="Spring 2027"></label>
+  </div>
+  <label>Description (optional)<textarea name="description" rows="4" maxlength="2000">{{ data.get('description','') }}</textarea></label>
+  <fieldset><legend>Cover color</legend>
+    {% for value,label in colors.items() %}
+    <label class="swatch cover-{{ value }}"><input type="radio" name="color" value="{{ value }}" {% if data.get('color','')==value %}checked{% endif %}>{{ label }}</label>
+    {% endfor %}
+  </fieldset>
+  <button>Save course</button>
+</form>
+
+{% elif page == 'assign' %}
+<a href="{{ url_for('directory') }}">Courses</a>
+<h1>Assign session</h1>
+<p>{{ lesson.title }} · {{ lesson.code }}</p>
+<form class="card catalog-form" method="post">
+  {{ csrf() }}
+  <p>Attendance, feedback and links stay with this session. Only the destination roster can check in after the move. Previous members keep their history without gaining access to other lessons. Pending verification codes expire.</p>
+  {% if choices %}
+  <label>Destination course<select name="course" required><option value="">Choose a course</option>
+    {% for c in choices %}<option value="{{ c.id }}">{{ c.name }} · {{ c.course_code }} · {{ c.semester }}</option>{% endfor %}
+  </select></label>
+  <button>Move session</button>
+  {% endif %}
+  <a href="{{ url_for('course_form',from_session=lesson.code) }}">Create a course with the original roster</a>
+</form>
+
+{% else %}
+{% if tab=='overview' %}
+  {% if course.description %}<p class="course-description" dir="auto">{{ course.description }}</p>{% endif %}
+  <section class="metrics">
+    {{ stat('Students',enrolled,'users') }}{{ stat('Sessions',lessons|length,'library') }}
+    {{ stat('Check-ins',lessons|sum(attribute='attendance_count'),'clipboard-check') }}
+  </section>
+  <details class="card lifecycle"><summary>{{ 'Restore course' if course.archived else 'Archive course' }}</summary>
+    <form method="post">{{ csrf() }}
+      <p>{{ 'Restoring keeps attendance closed until you open it.' if course.archived else 'This closes attendance and quizzes and preserves all records. Find the course under Archived to restore it.' }}</p>
+      <button name="action" value="{{ 'restore' if course.archived else 'archive' }}">Confirm {{ 'restore' if course.archived else 'archive' }}</button>
+    </form>
+  </details>
+{% endif %}
+<header class="page-heading">
+  <h2>{{ 'Recent sessions' if tab=='overview' else tabs[tab] }}</h2>
+  {% if not course.archived and tab!='sessions' %}
+    <a class="button primary-action" href="{{ url_for('course',key=course.id,tab='sessions') }}#new">{{ icon('plus') }} New session</a>
+  {% endif %}
+</header>
+{% if tab=='sessions' and not course.archived %}
+<form id="new" class="card catalog-form" method="post">
+  {{ csrf() }}
+  <label>Lesson title<input name="title" required maxlength="120" value="{{ request.form.get('title','') }}"></label>
+  {% include 'session_time.html' %}
+  <label class="open-now"><input type="checkbox" name="open" value="yes"> Open attendance immediately</label>
+  <button name="action" value="new">Create session</button>
+</form>
+{% endif %}
+{% set actions={'polls':'Quizzes and polls','summaries':'Lesson summaries','homework':'Homework','attendance':'Attendance','feedback':'Feedback'} %}
+{% for s in (lessons[:4] if tab=='overview' else lessons) %}
+  {% set detail=url_for('detail',code=s.code) %}
+  {% set work=url_for('teaching',code=s.code) %}
+  {% set target={'polls':url_for('quizzes.manage',code=s.code),'summaries':work ~ '#class-summary','homework':work ~ '#set-homework-assignment','attendance':detail ~ '#attendance','feedback':detail ~ '#feedback'}.get(tab,detail) %}
+  <article class="card lesson-row">
+    <div>
+      <span class="status {{ 'open' if s.is_open else '' }}">{{ 'Open' if s.is_open else 'Closed' if s.started else 'Planned' }}</span>
+      <h3><a href="{{ target }}" dir="auto">{{ s.title }}</a></h3>
+      <span class="muted">{{ s.starts_at|replace('T',' · ') ~ ' Israel time · ' if s.starts_at else '' }}{{ s.code }} · {{ s.attendance_count }} check-ins</span>
+    </div>
+    <div class="actions">
+    {% if tab=='sessions' and not course.archived %}
+      <a href="{{ url_for('edit_class',code=s.code) }}">Edit</a>
+      <form method="post" action="{{ url_for('close' if s.is_open else 'open_session',code=s.code) }}">
+        {{ csrf() }}<button class="secondary">{{ 'Close attendance' if s.is_open else 'Open attendance' }}</button>
+      </form>
+    {% endif %}
+    <a class="button" href="{{ target }}">{{ actions.get(tab,'View session') }} {{ icon('arrow-up-right') }}</a>
+    </div>
+  </article>
+{% else %}
+  <div class="empty">No sessions yet. {{ 'Restore this course to add a lesson.' if course.archived else 'Create a session to use classroom tools.' }}</div>
+{% endfor %}
+{% endif %}

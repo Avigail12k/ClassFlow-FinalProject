@@ -1,0 +1,95 @@
+{% from 'ui.html' import icon %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro link(key) %}{{ url_for('student_home',tab=key) }}{% endmacro %}
+{% macro head(title,glyph,target='') %}<header><h2>{{ icon(glyph) }}{{ title }}</h2>{% if target and tab!=target %}<a href="{{ link(target) }}">View all {{ icon('chevron-right') }}</a>{% endif %}</header>{% endmacro %}
+{% macro row(title,sub,href='',badge='',tone='') %}
+<{{ 'a' if href else 'div' }} class="row" {% if href %}href="{{ href }}"{% endif %}>
+<span><b dir="auto">{{ title }}</b><small dir="auto">{{ sub }}</small></span>
+{% if badge %}<em class="{{ tone }}">{{ badge }}</em>{% elif href %}{{ icon('chevron-right') }}{% endif %}
+</{{ 'a' if href else 'div' }}>
+{% endmacro %}
+{% macro meeting(s) %}
+{{ row(s.lesson,(s.course ~ ' / ' if s.course!=s.lesson else '') ~ (s.starts_at|portal_date if s.starts_at else 'No scheduled time'),url_for('join',code=s.code) if s.is_open else url_for('teaching',code=s.code),'Present' if s.checked_in_at else 'Join now' if s.is_open else 'Ended' if s.started else 'Planned','green' if s.is_open or s.checked_in_at else '') }}
+{% endmacro %}
+{% macro task(w) %}
+{{ row(w.title,w.course ~ ' · ' ~ ('Due ' ~ w.due_at|portal_date if w.due_at else 'No deadline'),url_for('teaching',code=w.code),'Submitted' if w.submitted else 'Overdue' if w.due_at and w.due_at<stamp else 'Open','green' if w.submitted else 'rose' if w.due_at and w.due_at<stamp else '') }}
+{% endmacro %}
+{% macro brand() %}<a class="brand" href="{{ url_for('student_home') }}">{{ icon('graduation-cap') }}Classroom.</a>{% endmacro %}
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classroom · Student dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='portal.css') }}">
+<script defer src="{{ url_for('static',filename='portal.js') }}"></script>
+</head><body>
+{% if tab=='login' %}
+<main class="login"><section>{{ brand() }}
+<img src="/static/study.svg" alt="">
+<h1>Student dashboard</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if session.student_request %}
+<p>If your email is on the student roster or a course list, check your inbox and spam folder for a six-digit dashboard code. It expires in 10 minutes.</p>
+<form method="post">{{ csrf() }}<label>Dashboard code<input name="pin" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label><button>Open dashboard</button></form>
+<form method="post">{{ csrf() }}<button class="quiet" name="reset">Use another email or request a new code</button></form>
+{% else %}
+<p>Use your student roster or course email. You can sign in before your first class.</p>
+<form method="post">{{ csrf() }}<label>Enrolled email<input name="email" required type="email" autocomplete="email" maxlength="254"></label><button>{{ icon('mail') }} Email me a sign-in code</button></form>
+{% endif %}
+<a class="back" href="/?choose=1">Join a class instead {{ icon('arrow-right') }}</a>
+</section></main>
+{% else %}
+<aside>{{ brand() }}<span class="caption">Student workspace</span>
+<nav>{% for key,label,glyph in nav %}<a href="{{ link(key) }}" {% if tab==key %}aria-current="page"{% endif %}>{{ icon(glyph) }}{{ label }}</a>{% endfor %}</nav>
+<form method="post" action="{{ url_for('student_logout') }}">{{ csrf() }}<button class="quiet">{{ icon('log-out') }} Sign out</button></form>
+</aside>
+<main>
+<div class="top"><span>{{ now.strftime('%A, %d %B %Y') }} · Israel time</span>
+<a aria-label="Notifications" href="{{ link('notifications') }}">{{ icon('bell') }}{% if alerts %}<i></i>{% endif %}</a>
+<a href="{{ link('profile') }}" aria-label="Profile" class="avatar">{{ name[0]|upper }}</a></div>
+{% if tab=='home' %}
+<div class="hero"><div><small>MY DASHBOARD</small><h1>Hello, <bdi>{{ name }}</bdi>!</h1>
+<p>{{ classes|length }} scheduled today · {{ pending|length }} upcoming assignment{{ '' if pending|length==1 else 's' }}</p>
+<button id="scan">{{ icon('qr-code') }} QR check-in</button></div><img src="/static/study.svg" alt=""></div>
+<dialog><form method="dialog"><button class="quiet" aria-label="Close">{{ icon('x') }}</button></form>
+<h2>Scan the class QR code</h2><video muted playsinline hidden></video><p role="status"></p>
+<form method="post" action="/">{{ csrf() }}<label>Class code<input name="code" required pattern="[A-Za-z0-9]{6}" maxlength="6" autocomplete="off"></label><button>Join class</button></form></dialog>
+{% else %}<h1>{{ (nav|selectattr('0','equalto',tab)|first)[1] }}</h1>{% endif %}
+<div class="{{ 'grid' if tab=='home' else 'stack' }}">
+{% if tab=='home' %}
+<section>{{ head("Today's classes",'calendar-days','calendar') }}
+{% for s in classes %}{{ meeting(s) }}{% else %}<p>No classes scheduled today.</p>{% endfor %}
+{% if other_open %}<h3>Also open for check-in</h3>{% for s in other_open[:3] %}{{ meeting(s) }}{% endfor %}{% endif %}</section>
+{% endif %}
+{% if tab in ['home','attendance'] %}
+<section>{{ head('Attendance','clipboard-check','attendance') }}
+<div class="stat"><div class="ring" style="--rate:{{ rate or 0 }}%"><b>{{ (rate|string ~ '%') if rate!=none else '—' }}</b></div>
+<div><strong>{{ attended }} of {{ history|length }} session{{ '' if history|length==1 else 's' }}</strong><small>Checked in · includes open sessions</small></div></div>
+{% if tab=='attendance' %}{% for s in history %}{{ row(s.lesson,s.course ~ ' · ' ~ (s.checked_in_at|israel_time if s.checked_in_at else s.starts_at|default('Unscheduled',true)|replace('T',' ')),url_for('join',code=s.code) if s.is_open else '','Present' if s.checked_in_at else 'Check in' if s.is_open else 'Absent','green' if s.checked_in_at else '') }}{% endfor %}{% endif %}</section>
+{% endif %}
+{% if tab in ['home','courses'] %}
+<section>{{ head('My courses','book-open','courses') }}
+{% for c in (courses[:4] if tab=='home' else courses) %}
+<details class="course" {% if tab=='courses' %}open{% endif %}><summary><span class="tile {{ c.color }}">{{ icon('library') }}</span><span><b dir="auto">{{ c.course }}</b><small>{{ c.course_code or 'Standalone' }} · {{ c.semester or (c.classes|length|string ~ (' session' if c.classes|length==1 else ' sessions')) }}</small></span>{{ icon('chevron-down') }}</summary>
+{% for s in c.classes|reverse %}{{ meeting(s) }}<div class="tools">{% if s.checked_in_at %}<a href="{{ url_for('student_questions',code=s.code) }}">Lecture Q&amp;A</a>{% endif %}<a href="{{ url_for('teaching',code=s.code) }}">Materials &amp; homework</a><a href="{{ url_for('quizzes.student_list',code=s.code) }}">Quiz room</a><a href="{{ url_for('feedback',code=s.code) }}">Feedback</a></div>{% else %}<p>No classes scheduled yet.</p>{% endfor %}</details>
+{% else %}<p>No courses yet. Your classes will appear here when you are enrolled.</p>{% endfor %}</section>
+{% endif %}
+{% if tab in ['home','assignments','notifications'] %}
+<section>{{ head('Assignments' if tab!='notifications' else 'Deadlines','clipboard-list','assignments') }}
+{% for w in (pending[:3] if tab=='home' else work if tab=='assignments' else work|rejectattr('submitted')|selectattr('due_at')) %}{{ task(w) }}{% else %}<p>No {{ 'upcoming ' if tab=='home' else '' }}{{ 'deadlines' if tab=='notifications' else 'assignments' }} to show.</p>{% endfor %}</section>
+{% endif %}
+{% if tab=='notifications' %}<section>{{ head('Open for check-in','radio') }}{% for s in live %}{{ meeting(s) }}{% else %}<p>No pending check-ins.</p>{% endfor %}</section>{% endif %}
+{% if tab in ['home','notifications'] %}
+<section>{{ head('Course announcements','message-square','notifications') }}
+{% for n in (news[:2] if tab=='home' else news) %}<article><b dir="auto">{{ n.course }}</b><small>{{ n.created_at|israel_time }}</small><p dir="auto">{{ n.body }}</p></article>{% else %}<p>No announcements yet.</p>{% endfor %}</section>
+<section>{{ head('Recent summaries','book-marked','notifications') }}
+{% for s in (summaries[:3] if tab=='home' else summaries) %}{{ row(s.title,s.course ~ ' · ' ~ s.created_at|israel_time('%d %b'),url_for('teaching_task',code=s.code,task_id=s.id)) }}{% else %}<p>Published lecture summaries will appear here.</p>{% endfor %}</section>
+{% endif %}
+{% if tab=='calendar' %}
+{% for future in [true,false] %}<section>{{ head('Today and upcoming' if future else 'Past events','calendar-days') }}
+{% for date,kind,title,course,href in (events if future else events|reverse) if (date[:10]>=today)==future %}
+{{ row(title, date|portal_date ~ ' · ' ~ course,href,kind,'rose' if kind=='Due' else '') }}{% else %}<p>No scheduled events.</p>{% endfor %}</section>{% endfor %}
+{% endif %}
+{% if tab=='profile' %}<section>{{ head('Your details','user-round') }}{{ row(name,email) }}<p>Contact your lecturer to correct your enrollment details.</p>
+<form method="post" action="{{ url_for('student_logout') }}">{{ csrf() }}<button>Sign out</button></form></section>{% endif %}
+</div></main>
+{% endif %}
+</body></html>

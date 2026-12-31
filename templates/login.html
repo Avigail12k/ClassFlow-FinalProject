@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lecturer sign in | Classroom</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='login.css') }}">
+  <script defer src="{{ url_for('static',filename='account.js') }}"></script>
+  <link rel="stylesheet" href="/static/pastel.css">
+</head>
+<body>
+<main>
+  <section class="campus" aria-label="Classroom">
+    <a class="wordmark" href="{{ url_for('home') }}"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classroom.</a>
+    <div class="intro">
+      <h2>Your courses,<br>all in one place.</h2>
+      <p>Take attendance, run live polls and share lesson summaries with your students.</p>
+    </div>
+    <img src="{{ url_for('static',filename='campus.svg') }}" alt="" width="600" height="340">
+  </section>
+  <section class="entry" aria-labelledby="welcome">
+    <div class="form-wrap">
+      <div class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg>Lecturer portal</div>
+      <h1 id="welcome">Welcome back</h1>
+      <p>Sign in to your teaching dashboard.</p>
+      <form method="post" data-busy="Signing in…" novalidate>
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <label for="password">Lecturer password</label>
+        <div class="password-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+          <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password" aria-describedby="password-error" aria-invalid="{{ 'true' if error else 'false' }}" {% if error %}autofocus{% endif %}>
+        </div>
+        <div class="field-error" id="password-error" role="alert">{{ error }}</div>
+        <label class="reveal" hidden><input type="checkbox" id="reveal-password"> Show password</label>
+        <button type="submit"><span>Open dashboard</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        <span role="status"></span>
+      </form>
+      <div class="student-link">Here to mark attendance? <a href="{{ url_for('home') }}">Join a class</a></div>
+    </div>
+  </section>
+</main>
+<footer><span>Classroom · Teaching workspace</span><a href="{{ url_for('lesson_summaries') }}">Lesson summaries ↗</a></footer>
+</body>
+</html>

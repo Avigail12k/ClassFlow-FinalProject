@@ -1,0 +1,36 @@
+<section class="welcome join-welcome">
+  <div>
+    <h1>Join a class</h1>
+    <p>Enter the six-character code from your lecturer.</p>
+    <form method="post" class="join-form" data-pending="Joining…">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label for="code" class="visually-hidden">Class code</label>
+      <input id="code" name="code" required minlength="6" maxlength="6" pattern="[a-zA-Z0-9]{6}" title="Enter six letters or numbers" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Class code" value="{{ request.form.get('code','')[:6] }}">
+      <button class="primary-action">Join class {{ icon('arrow-right') }}</button>
+    </form>
+  </div>
+  <img src="{{ url_for('static',filename='study.svg') }}" alt="" width="320" height="164">
+</section>
+<div class="student-grid">
+  <section class="card">
+    <h2>{{ icon('radio') }} Open classes</h2>
+    {% for lesson in active_lessons %}
+    <a class="event" href="{{ url_for('join',code=lesson.code) }}"><bdi>{{ lesson.title }}</bdi><code>{{ lesson.code }}</code>{{ icon('chevron-right') }}</a>
+    {% else %}
+    <p class="muted">No lecture is open yet. When your lecturer starts a class, scan the QR code or enter the class code above.</p>
+    {% endfor %}
+  </section>
+  <section class="card study-library">
+    <h2>{{ icon('book-marked') }} Lesson summaries</h2>
+    <p>Review key concepts and jump to the matching part of a recorded lesson.</p>
+    <a class="text-action" href="{{ url_for('lesson_summaries') }}">Browse lesson summaries {{ icon('arrow-right') }}</a>
+  </section>
+</div>
+<details id="project-presentation" class="card presentation">
+  <summary>{{ icon('video') }} Project presentation {{ icon('chevron-down') }}</summary>
+  {% set presentation_url = url_for('static',filename='project-presentation.mp4') %}
+  <video class="project-video" aria-label="Project presentation" controls playsinline preload="none">
+    <source src="{{ presentation_url }}" type="video/mp4">
+    <a href="{{ presentation_url }}">Open the presentation video</a>
+  </video>
+</details>

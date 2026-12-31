@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340">
+<defs>
+  <g id="tree"><path d="M0 0v-43" stroke="#352e56" stroke-width="5"/><path d="M0-18C-36-18-7-141 0-144 8-141 34-18 0-18" fill="#564586"/><path d="M0-18Q-5-77 0-144C9-141 34-18 0-18" fill="#423669"/></g>
+  <g id="window"><path d="M0 0v-33a10 10 0 0 1 20 0V0" fill="#423669"/><path d="M10 0v-43M0-28h20" stroke="#aeabda" stroke-width="2"/></g>
+  <g id="wing"><path d="M0 0h172v110H0z" fill="#cecbe5"/><path d="M-7 0l24-24h155V0" fill="#564586"/><path d="M-7 0h180v7H-7z" fill="#423669"/>
+  <g transform="translate(16 66)"><use href="#window"/><use href="#window" x="36"/><use href="#window" x="72"/><use href="#window" x="108"/></g>
+  <path d="M0 78h172v32H0" fill="#aeabda"/></g>
+  <g id="column"><path d="M0 0h16v85H0" fill="#fff9db"/><path d="M12 0h4v85h-4" fill="#cecbe5"/><path d="M-3 0h22v6H-3zm0 80h22v6H-3z" fill="#f8ebc7"/></g>
+</defs>
+<circle cx="420" cy="108" r="78" fill="#fff5cc"/>
+<path d="M0 153Q97 73 217 145T460 146Q540 79 600 101V340H0" fill="#aeabda"/>
+<path d="M0 186Q150 126 280 183T600 146V340H0" fill="#8c84be"/>
+<path d="M78 78q8-5 15 4 6-12 17-9m21-24q8-6 15 3 7-10 16-8m325 14q6-4 12 2 5-9 14-8" fill="none" stroke="#564586" stroke-width="2.6" stroke-linecap="round"/>
+<use href="#wing" x="62" y="168"/><use href="#wing" transform="translate(538 168) scale(-1 1)"/>
+<path d="M300 110V21" stroke="#352e56" stroke-width="3"/><path d="M301 23q18 9 38 1v21q-18 7-38-1" fill="#423669"/>
+<path d="M254 152V96l46-37 46 37v56" fill="#ffefcc"/>
+<path d="M244 98l56-45 56 45z" fill="#423669"/>
+<circle cx="300" cy="117" r="17" fill="#fffdf1" stroke="#564586" stroke-width="4"/>
+<path d="M300 106v11l8 5" stroke="#423669" fill="none" stroke-width="3"/>
+<path d="M194 186h212v95H194z" fill="#564586"/>
+<path d="M282 280v-49a18 18 0 0 1 36 0v49" fill="#282441"/>
+<use href="#column" x="202" y="192"/><use href="#column" x="236" y="192"/><use href="#column" x="260" y="192"/>
+<use href="#column" x="324" y="192"/><use href="#column" x="348" y="192"/><use href="#column" x="382" y="192"/>
+<path d="M178 186l122-56 122 56v9H178" fill="#fff7d8"/><path d="M201 181l99-43 99 43z" fill="#aeabda"/>
+<path d="M175 185l125-57 125 57" stroke="#423669" stroke-width="7" fill="none"/>
+<path d="M0 278h600v62H0" fill="#625194"/><path d="M213 276h174l65 64H148" fill="#f2e7be"/>
+<path d="M189 277h222m-232 8h242m-250 8h258" stroke="#aeabda" stroke-width="6"/>
+<use href="#tree" x="80" y="296"/><use href="#tree" transform="translate(130 282) scale(.7)"/>
+<use href="#tree" transform="translate(530 288) scale(1.23)"/><use href="#tree" transform="translate(478 300) scale(.8)"/>
+<path d="M0 224q52-3 66 58 54-23 80 16 48-17 85 42H0M600 235q-43-5-52 43-58-7-76 33-52-22-85 29h213" fill="#423669"/>
+<path d="M0 292q46-16 72 25 39-9 64 23H0m600-58q-46-3-57 29-28-4-53 29h110" fill="#282441"/>
+</svg>

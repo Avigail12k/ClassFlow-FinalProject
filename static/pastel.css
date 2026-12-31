@@ -1,0 +1,58 @@
+/* Shared daylight palette for the classroom, login and offline composer. */
+:root {
+  --coral: #ffa5aa;
+  --lilac: #c3add0;
+  --sky: #61b5e1;
+  --dawn: linear-gradient(135deg, var(--coral), var(--lilac) 49%, var(--sky));
+  --glass: rgb(255 255 255 / 81%);
+  --shadow: 0 8px 26px #45367410;
+  --accent: #534380;
+  --muted: #51496b;
+  --amber-ink: #85374f;
+}
+body, body.student-view, body.lecturer-view {
+  background: linear-gradient(#ffffff96,#ffffffb8), var(--dawn);
+  color: #282441;
+}
+body:has(.campus) {
+  background: linear-gradient(#ffffff30,#ffffff66), var(--dawn);
+}
+body > main:has(.campus), body.student-view > main.narrow {
+  background: var(--glass);
+  border: 1px solid #ffffffc9;
+  box-shadow: 0 22px 64px #42346930;
+}
+body.student-view > main.narrow { padding: 24px; border-radius: 20px }
+.campus, .welcome, .invite.card {
+  background:
+    radial-gradient(circle at 78% 40%,#ffffff3d 0 16%,transparent 16.3%),
+    linear-gradient(120deg,#ffb9bc,#e2c8df 48%,#9bd6f5);
+  box-shadow: inset 0 0 0 1px #ffffffa6, var(--shadow);
+}
+.welcome p, .campus p, .invite .muted, body:has(.campus) footer { color: #403757 }
+.lecturer-view .sidebar, .lecturer-view .topbar, .student-view .topbar {
+  background: #ffffffd9;
+  border-color: #ffffffac;
+}
+.card, .student-view .card, .course-tabs, .empty {
+  background: var(--glass);
+  border-color: #ffffffd9;
+  box-shadow: var(--shadow);
+}
+.sidebar .nav-item.active, .course-tabs .nav-item.active {
+  background: linear-gradient(110deg,#ffd9df,#e5def9 55%,#d4edfc);
+  color: #392957;
+}
+.brand-mark, .primary-action, body:has(.campus) button[type=submit] {
+  background: linear-gradient(120deg,#694170,#514988 58%,#335d8d);
+  color: white;
+  box-shadow: 0 4px 12px #46377526;
+}
+.primary-action:hover:not(:disabled), body:has(.campus) button[type=submit]:hover {
+  background: #433769;
+}
+.status.open, .student-view .card.success { color: #204971; background: #d8efff }
+.student-view .study-library.card { background: #fff0f3db }
+@media (max-width: 960px) {
+  .lecturer-view .sidebar { background: #faf7ff }
+}

@@ -1,0 +1,27 @@
+<a class="skip-link" href="#content">Skip to content</a>
+<aside class="sidebar" id="navigation" aria-label="Lecturer navigation">
+  <div class="sidebar-head">
+    <a class="brand" href="{{ url_for('dashboard') }}" aria-label="Classroom home">
+      <span class="brand-mark">{{ icon('graduation-cap') }}</span><span>Classroom<span class="brand-dot">.</span></span>
+    </a>
+    <button type="button" class="icon-button mobile-only" id="close-nav" aria-label="Close navigation">{{ icon('x') }}</button>
+  </div>
+  <nav aria-label="Workspace">
+    <p class="nav-label">Workspace</p>
+    {{ nav('Overview','layout-dashboard',url_for('dashboard'),section == 'overview') }}
+    {{ nav('Courses','library',url_for('directory'),section == 'courses') }}
+    {{ nav('Attendance','clipboard-check',url_for('dashboard',view='attendance'),section == 'attendance') }}
+    {{ nav('Live polls','radio',url_for('dashboard',view='polls'),section == 'polls' or page.startswith('quiz_')) }}
+    {{ nav('Lesson summaries','book-open',url_for('lesson_summaries'),page in ['summaries','summary']) }}
+    {{ nav('Assignments','clipboard-list',url_for('dashboard',view='assignments'),section == 'assignments') }}
+    <p class="nav-label">Settings</p>
+    {{ nav('Account settings','settings',url_for('account'),page == 'account') }}
+    {{ nav('Email verification','mail-check',url_for('email_setup'),page == 'email_setup') }}
+    {{ nav('Student page','external-link',url_for('home',choose=1),page == 'home') }}
+  </nav>
+  <form class="sidebar-logout" method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button class="nav-item" aria-label="Sign out" title="Sign out">{{ icon('log-out') }}<span>Sign out</span></button>
+  </form>
+</aside>
+<div id="nav-backdrop" hidden></div>

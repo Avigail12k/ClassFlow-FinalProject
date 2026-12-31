@@ -1,0 +1,6 @@
+{% set starts = lesson.starts_at if lesson is defined and lesson.starts_at else '' %}
+<div class="term-fields">
+  <label>Date<input type="date" name="date" value="{{ request.form.get('date', starts[:10]) }}"></label>
+  <label>Time in Israel<input type="time" name="time" value="{{ request.form.get('time', starts[11:]) }}"></label>
+</div>
+<p class="muted">Optional schedule. Open and close attendance manually.</p>

@@ -1,0 +1,14 @@
+<a class="text-action" href="{{ url_for('directory') }}">{{ icon('chevron-left') }} Courses</a>
+<header class="course-banner card cover-{{ course.color }}">
+  <div>
+    <strong>{{ course.course_code }} · {{ course.semester }}</strong>
+    <h1 dir="auto">{{ course.name }}</h1>
+    {% if course.archived %}<span class="status">Archived</span>{% endif %}
+  </div>
+  <a class="button secondary" href="{{ url_for('course_form',key=course.id) }}">{{ icon('pencil') }} Edit course</a>
+</header>
+<nav class="course-tabs catalog-tabs" aria-label="Course workspace">
+  {% for key,label in tabs.items() %}
+    {{ nav(label, ['layout-dashboard','library','users','clipboard-check','radio','book-open','clipboard-list','message-square'][loop.index0], url_for('course',key=course.id,tab=key), tab==key) }}
+  {% endfor %}
+</nav>

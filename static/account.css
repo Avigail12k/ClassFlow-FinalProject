@@ -1,0 +1,33 @@
+.profile-menu{position:relative;z-index:10}
+.profile-menu summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;border-radius:22px;padding:3px 8px 3px 3px;color:#352e56}
+.profile-menu summary::-webkit-details-marker{display:none}
+.profile-menu summary:hover,.profile-menu[open] summary{background:#edeafa}
+.profile-menu summary:after{content:"";height:6px;width:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.profile-menu[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.profile-menu .avatar,.settings .avatar{color:#352e56;background:#dfdcee}
+.profile-panel{position:absolute;top:calc(100% + 6px);right:0;width:min(270px,80vw);padding:10px;border-radius:16px;background:white;box-shadow:0 12px 42px #28244126;border:1px solid #cecbe5;overflow-wrap:anywhere}
+.profile-panel header{padding:10px 12px 14px;border-bottom:1px solid var(--border);margin-bottom:5px}
+.profile-panel small,.settings small{display:block;color:#564586;font-weight:400;font-size:13px;margin-top:4px}
+.profile-panel a,.profile-panel button{margin:0;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;color:#352e56;text-decoration:none;justify-content:flex-start;padding:12px;background:none;width:100%;border:none;box-shadow:none;border-radius:9px}
+.profile-panel :is(a,button):hover{background:#f6f4fc}
+.profile-panel form{margin:0}
+.profile-panel svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.profile-mini>div{min-width:0;overflow-wrap:anywhere}
+.profile-mini .avatar{flex-shrink:0}
+.settings{max-width:670px;margin:auto;overflow-wrap:anywhere}
+.settings h1{margin:12px 0 24px}
+.settings .identity-line{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border);padding-bottom:20px}
+.settings .identity-line h2{margin:0}
+.settings .avatar{width:58px;height:58px;flex:none;font-size:19px}
+.settings p{color:#423669;line-height:1.55;font-size:14px}
+.settings label{margin-top:20px}
+.settings label small{display:inline}
+.settings input{margin-bottom:0;font-size:16px}
+.settings input[aria-invalid=true]{border-color:#ab4135}
+.settings .field-error{font-size:14px;color:#a02922;margin-top:5px}
+.settings .actions{margin-top:22px;flex-wrap:wrap}
+.settings .actions>*{margin:0;width:auto}
+.settings button:disabled{opacity:.72;cursor:wait}
+[data-busy] [role=status]{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.profile-menu :focus-visible,.settings :focus-visible{outline:3px solid #564586;outline-offset:2px}
+@media(max-width:600px){.settings .actions>*{flex:1 1 120px}.page-account .topbar{gap:6px}.settings h1{font-size:27px}}

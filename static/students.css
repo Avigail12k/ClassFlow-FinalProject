@@ -1,0 +1,57 @@
+.roster {margin-top:24px;overflow-wrap:anywhere}
+.roster [hidden]{display:none!important}
+.roster header,.roster .session-line,.roster .filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.roster h1,.roster .eyebrow{margin:0 0 6px}
+.roster .actions{display:flex;flex-wrap:wrap;gap:8px}
+.roster button{width:auto;margin:0;font-size:13px}
+.roster .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 14px}
+.roster .summary div{background:#edeafa;border:1px solid #dfdcee;padding:20px;border-radius:18px;color:#423669}
+.roster .summary div:last-child{background:#352e56;color:#f6f4fc;border-color:#352e56}
+.roster .summary strong{display:block;font-size:32px;letter-spacing:-1px;margin-top:8px}
+.roster .summary span,.roster .session-line{font-size:13px;line-height:1.5}
+.roster .session-line{color:#423669;margin-bottom:26px}
+.roster .session-line span{flex:1 1 240px}
+.roster .filters{align-items:end}
+.roster .filters label{flex:1 1 160px;margin:0}
+.roster .filters label:first-child{flex-grow:3}
+.roster .filters :is(input,select){display:block;width:100%;height:46px;margin:7px 0 0;padding:0 14px;border:1px solid #cecbe5;background:white;border-radius:12px;color:var(--ink);font-size:14px}
+.student-list{background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.student-list table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
+.student-list :is(th,td){padding:12px 10px;white-space:normal;text-align:left;vertical-align:middle;font-size:13px}
+.student-list th{background:#f6f4fc;color:#423669;font-size:12px}
+.student-list th:first-child{width:32%}
+.student-list th:last-child{width:20%}
+.identity,.row-actions{display:flex;align-items:center;gap:8px}
+.identity>span{display:grid;place-items:center;flex:none;width:34px;height:34px;background:#edeafa;border-radius:50%;font-weight:700;color:#423669}
+.roster small{display:block;margin-top:4px;color:#564586;font-size:12px}
+.roster .presence{display:inline-block;border-radius:20px;padding:6px 9px;font-size:12px;background:#f5f1e6;color:#775513}
+.roster .present{background:#edeafa;color:#352e56}
+.row-actions{flex-wrap:wrap}
+.roster .student-list button{min-height:36px;background:none;padding:4px;color:#423669;border:0;box-shadow:none;font-weight:600}
+.roster .student-list button:hover{text-decoration:underline}
+.roster button[data-open=remove]{color:#a43838}
+.roster dialog{width:min(440px,92vw);padding:26px;border-radius:22px;border:1px solid #dfdcee;color:var(--ink);max-height:90dvh;box-shadow:0 20px 70px #28244140}
+.roster dialog::backdrop{background:#28244166}
+.roster dialog .actions{justify-content:flex-end;margin-top:22px}
+.roster dialog article{border-top:1px solid var(--border);padding:14px 0}
+.roster dialog input{display:block;margin:7px 0 15px;width:100%;min-width:0}
+@media(max-width:1060px){
+.student-list table,.student-list tbody{display:block}
+.student-list thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.student-list tr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px;border-bottom:1px solid var(--border)}
+.student-list td{display:block;padding:5px;border:0}
+.student-list td:first-child,.student-list td:last-child{grid-column:1/-1}
+.student-list td[data-id]::before{content:"ID · "}
+.student-list td:nth-child(4){grid-column:1/-1}
+.roster .summary div{padding:12px}
+}
+@media(max-width:540px){
+.roster .summary{gap:6px}
+.roster .summary div{display:flex;flex-direction:column;justify-content:space-between;padding:10px;border-radius:13px}
+.roster .summary strong{font-size:21px}
+.roster .summary span{font-size:11px}
+.roster header button{padding:10px;font-size:12px}
+.roster .filters label,.roster .session-line span{flex-basis:100%}
+.roster dialog{padding:18px}
+.roster .student-list button{min-height:44px}
+}

@@ -1,0 +1,42 @@
+/* Course covers and workspace controls */
+.cover- { --cover:linear-gradient(120deg,#ffd1d4,#e6d9ef,#bee5fa) }
+.cover-rose { --cover:linear-gradient(130deg,#ffb5be,#ffe8ef) }
+.cover-iris { --cover:linear-gradient(130deg,#c8b7ee,#f0e8ff) }
+.cover-sky { --cover:linear-gradient(130deg,#9ed6f5,#e1f4fc) }
+.cover-peach { --cover:linear-gradient(130deg,#ffc5ab,#fff2d9) }
+.catalog-item,.course-banner,.swatch {background:var(--cover);color:var(--ink);overflow-wrap:anywhere}
+.catalog-item {display:block;text-decoration:none;position:relative;padding:24px;transition:box-shadow var(--motion)}
+.catalog-item:hover {box-shadow:0 8px 26px #45367435}
+.catalog-item h2,.lesson-row h3,.course-banner h1 {margin:7px 0}
+.catalog-item .icon {float:right}
+.course-banner,.lesson-row,.catalog-filter,.term-fields {display:flex;align-items:center;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.course-banner,.lesson-group,.catalog-filter,.catalog-form,.lifecycle {margin:14px 0 24px}
+.course-banner>div,.lesson-row>div:first-child,.catalog-filter label,.term-fields label {min-width:0;flex:1 1 160px}
+.catalog-filter {align-items:end}
+.catalog-filter label:first-child {flex:2 1 230px}
+.catalog-filter a {padding:12px 4px}
+.catalog-filter button,.catalog-filter select,.catalog-filter input,.catalog-form button,.lesson-row button,.lesson-row .button {margin:0;width:auto}
+.catalog-filter select,.catalog-filter input {width:100%}
+.catalog-form {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.catalog-form fieldset {border:0;padding:0;min-width:0}
+.catalog-form .swatch,.catalog-form .open-now {display:inline-flex;align-items:center;gap:8px;padding:10px;border-radius:12px;cursor:pointer}
+.catalog-form input:is([type=radio],[type=checkbox]) {width:18px;height:18px;min-height:0;margin:0;accent-color:var(--accent)}
+.swatch:has(:checked) {outline:2px solid var(--accent)}
+.course-description {white-space:pre-wrap;overflow-wrap:anywhere}
+.lesson-row {overflow-wrap:anywhere;margin:12px 0}
+.lesson-group .lesson-row {padding-top:14px;border-top:1px solid var(--line)}
+.lesson-row .meeting {padding:0;justify-items:start;min-width:0;flex:1}
+.lesson-row form {margin:0}
+.lifecycle summary {cursor:pointer;font-weight:600}
+.course-card:has(h3 a) .meeting:only-of-type::after {content:none}
+.catalog-tabs .nav-item {text-align:center}
+@media(max-width:680px) {
+  .course-tabs.catalog-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-tabs .nav-item {flex-direction:row;justify-content:flex-start;padding:8px 6px;white-space:normal}
+  .lesson-row .actions {flex-wrap:wrap;gap:10px}
+  .lesson-row>div:first-child {flex-basis:100%}
+}
+.course-card:has(h3 a) {background:linear-gradient(#ffffff65,#fffffffa 150px),var(--cover)}
+.catalog-tabs ~ .roster .summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalog-tabs ~ .page-heading {margin:24px 0 14px}
+.catalog-tabs ~ .roster .student-list td {overflow-wrap:anywhere}

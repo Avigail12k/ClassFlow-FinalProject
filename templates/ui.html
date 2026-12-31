@@ -1,0 +1,16 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false" width="20" height="20"><use href="{{ url_for('static', filename='lucide.svg') }}#{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro nav(label, glyph, href, active=false) -%}
+<a class="nav-item{{ ' active' if active else '' }}" href="{{ href }}" title="{{ label }}" aria-label="{{ label }}" {% if active %}aria-current="page"{% endif %}>
+  {{ icon(glyph) }}<span>{{ label }}</span>
+</a>
+{%- endmacro %}
+
+{% macro stat(label, value, glyph) -%}
+<div class="stat card">
+  <span class="icon-tile">{{ icon(glyph) }}</span>
+  <div><span>{{ label }}</span><strong>{{ value }}</strong></div>
+</div>
+{%- endmacro %}

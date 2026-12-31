@@ -1,0 +1,44 @@
+﻿{% if not teacher %}<a class="back" href="{{ url_for('join',code=lesson.code) }}">Back to class</a>
+<p class="eyebrow" dir="auto">{{ lesson.title }}</p>{% endif %}
+<div class="qa" data-feed="{{ url_for(request.endpoint,code=lesson.code,sort=order,archive=archived|int,feed=1) }}">
+  <header><h1>Lecture Q&amp;A</h1><span role="status" id="connection">Live updates</span></header>
+  {% if teacher %}
+  <p class="lead">Reply here or mark a question answered after discussing it in class.</p>
+  {% elif lesson.is_open %}
+  <form method="post" class="card ask" id="ask">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="hidden" name="action" value="ask">
+    <label for="question-body">What would you like to ask?</label>
+    <textarea name="body" id="question-body" required rows="3" maxlength="1000" dir="auto" placeholder="Ask about the current topic…"></textarea>
+    <div class="choice">
+      <label><input type="radio" name="identity" value="anonymous" checked> Anonymous</label>
+      <label><input type="radio" name="identity" value="named"> Show my name (<bdi>{{ display_name }}</bdi>)</label>
+    </div>
+    <p class="muted small">Everyone in this lecture can read your question. Leave out personal details when asking anonymously.</p>
+    <button>Post question</button>
+  </form>
+  {% endif %}
+  <div class="filters">
+    <form method="get"><label for="sort">Sort by</label>
+      {% if archived %}<input type="hidden" name="archive" value="1">{% endif %}
+      <select name="sort" id="sort">{% for key,label in [('popular','Most upvoted'),('newest','Newest first'),('oldest','Oldest first')] %}<option value="{{ key }}" {% if key==order %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <noscript><button>Apply</button></noscript>
+    </form>
+    {% if teacher %}<a href="{{ url_for(request.endpoint,code=lesson.code,sort=order,archive=0 if archived else 1) }}">{{ 'Back to questions' if archived else 'View archive' }}</a>{% endif %}
+  </div>
+  <p id="qa-status" role="status"></p>
+  <div id="qa-feed">{% include 'question_feed.html' %}</div>
+  {% if teacher %}
+  <dialog aria-labelledby="reply-heading"><h2 id="reply-heading">Lecturer response</h2>
+    <p id="reply-question" dir="auto"></p>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <input type="hidden" name="action" value="reply"><input type="hidden" name="question">
+      <label for="reply-body">Answer for the class</label>
+      <textarea id="reply-body" name="body" rows="5" maxlength="4000" dir="auto" required></textarea>
+      <div class="choice"><button>Publish answer</button><button class="secondary" type="button" id="cancel">Cancel</button></div>
+      <p role="alert"></p>
+    </form>
+  </dialog>
+  {% endif %}
+</div>

@@ -1,0 +1,18 @@
+<details class="profile-menu">
+  <summary title="Lecturer profile"><span class="avatar">{{ profile.initials }}</span> <span class="profile-name" dir="auto">{{ profile.name }}</span> <span class="visually-hidden">Lecturer profile</span></summary>
+  <div class="profile-panel">
+    <header><strong dir="auto">{{ profile.name }}</strong><small dir="auto">{{ profile.department or 'Lecturer' }}</small></header>
+    <a href="{{ url_for('account') }}">
+      {{ icon('user-round') }}
+      Account settings
+    </a>
+    <a href="{{ url_for('dashboard') }}">
+      {{ icon('layout-dashboard') }}
+      Dashboard
+    </a>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <button>{{ icon('log-out') }}Sign out</button>
+    </form>
+  </div>
+</details>

@@ -1,0 +1,38 @@
+<div class="class-tools">
+  {% if not lesson.course_id %}<a class="button secondary" href="{{ url_for('assign',code=lesson.code) }}">Assign to course</a>{% endif %}
+  <a class="button secondary" href="{{ url_for('students', code=lesson.code) }}">{{ icon('users') }} Manage students</a>
+  <a class="button secondary" href="{{ url_for('quizzes.manage', code=lesson.code) }}">{{ icon('radio') }} Live polls &amp; OOP quizzes</a>
+  <a class="button secondary" href="{{ url_for('edit_class', code=lesson.code) }}">{{ icon('pencil') }} Edit class</a>
+  <a class="button danger-outline" href="{{ url_for('delete_class', code=lesson.code) }}">{{ icon('trash-2') }} Delete class</a>
+</div>
+<div class="session-overview">
+  <section class="card invite">
+    {% if lesson.is_open %}
+    <img class="session-qr" src="{{ url_for('session_qr', code=lesson.code) }}" alt="Scan to open this class on your phone" width="240" height="240">
+    <div>
+      <h2>Invite students</h2>
+      <p>Scan the QR code or enter this join code while the session is open.</p>
+      <div class="join-code">{{ lesson.code }}</div>
+      <a class="share-link" href="{{ join_url }}">{{ join_url }}</a>
+      <button type="button" class="secondary" data-copy hidden>{{ icon('copy') }} <span>Copy link</span></button>
+      <small role="status" id="link-status"></small>
+    </div>
+    {% else %}
+    <div><h2>{{ 'Lecture ended' if lesson.started else 'Attendance not started' }}</h2><p>The QR code is inactive. You can still review and export attendance.</p>
+    {% if not lesson.archived %}<form method="post" action="{{ url_for('open_session',code=lesson.code) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Open attendance</button></form>{% endif %}</div>
+    {% endif %}
+  </section>
+  <section class="card class-checks">
+    <h2>{{ icon('user-check') }} {{ records|length }} checked in</h2>
+    {% if eligible %}
+      <p>{{ present }} of {{ eligible }} enrolled students checked in ({{ (100*present/eligible)|round(1) }}%)</p>
+      <progress aria-label="Enrolled students present" max="{{ eligible }}" value="{{ present }}"></progress>
+    {% else %}<p>No students enrolled for this session.</p>{% endif %}
+    <h3>{{ icon('map-pin') }} Campus location</h3>
+    {% if lesson.latitude is not none %}
+      <p>Reference: {{ '%.5f'|format(lesson.latitude) }}, {{ '%.5f'|format(lesson.longitude) }}. Radius: {{ lesson.radius_m|round|int }} m. Reference accuracy: {{ lesson.accuracy|round|int }} m.</p>
+    {% else %}<p>Set a campus reference point before students check in.</p>{% endif %}
+    <a class="text-action" href="{{ url_for('classroom_location', code=lesson.code) }}">Set campus location {{ icon('arrow-right') }}</a>
+    <details><summary>How location checks work</summary><p>Use HTTPS on phones. The radius is approximate. GPS accuracy does not change the distance check. Locations can be inaccurate or spoofed. Missing or distant location does not prove absence. Changing the reference recalculates the displayed checks.</p></details>
+  </section>
+</div>

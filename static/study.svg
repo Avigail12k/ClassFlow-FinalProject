@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 164">
+  <circle cx="172" cy="87" r="73" fill="#fff5d9"/>
+  <ellipse cx="162" cy="146" rx="141" ry="8" fill="#aeabda"/>
+  <path fill="#564586" d="M74 125Q22 111 22 69q32 5 52 56M65 106Q31 51 66 23q17 40-1 83"/>
+  <path fill="#423669" d="M66 126Q65 73 107 58q0 34-41 68"/>
+  <path d="M64 46l2 84m-27-42 28 36m0-10 25-38" stroke="#352e56" stroke-width="2" fill="none"/>
+  <path fill="#8c84be" d="M41 113h49l-8 32H49z"/><rect x="36" y="108" width="59" height="9" rx="4" fill="#423669"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M213 145H105a14 14 0 0 1 0-28h108" stroke="#352e56" fill="#fdf8e8" stroke-width="5"/>
+    <path d="M115 117a14 14 0 0 0 0 28h-10a14 14 0 0 1 0-28" fill="#352e56"/>
+    <path d="M124 128h81m-81 6h69" stroke="#d6ceb6" stroke-width="2"/>
+    <path d="M127 117h95a12 12 0 0 0 0-24h-95" stroke="#4c8cb1" stroke-width="5" fill="#fbf7e9"/>
+    <path d="M211 93a12 12 0 0 1 0 24h11a12 12 0 0 0 0-24" fill="#4c8cb1"/>
+    <path d="M142 103h57m-65 6h66" stroke="#d6ceb6" stroke-width="2"/>
+    <path d="M151 105h12v23l-6-5-6 5" fill="#dd9854"/>
+    <g transform="rotate(-9 112 86)">
+      <path d="M218 97H114a11 11 0 0 1 0-22h104" stroke="#625194" stroke-width="5" fill="#fffaf0"/>
+      <path d="M131 83h80m-91 6h71" stroke="#e2d3ae" stroke-width="2"/>
+    </g>
+    <path fill="#352e56" d="M127 40v19q28 18 58-4V34z"/>
+    <path fill="#564586" d="m103 37 50-23 56 13-51 25z"/>
+    <path d="m155 33 40 3v21" stroke="#e7ac50" stroke-width="3" fill="none"/>
+    <circle cx="155" cy="33" r="4" fill="#ffcf73"/><path d="M195 52l-5 14h10z" fill="#e5a547"/>
+    <path d="M244 106l-12-49m23 50 9-56m-3 56 17-42" stroke="#423669" stroke-width="7"/>
+    <path d="M242 98l-8-32m28 37 14-34" stroke="#e2a653" stroke-width="7"/>
+    <path d="M229 94h51l-8 51h-35z" fill="#65a7c1"/><path d="M229 94h19l4 51h-15z" fill="#4c8ca9"/>
+    <path stroke="#fff" stroke-width="3" d="M243 116h23m-21 7h18"/>
+    <path stroke="#625194" stroke-width="2" d="M98 14v12m-6-6h12m119 11v12m-6-6h12M290 87v9m-5-5h10"/>
+  </g>
+</svg>

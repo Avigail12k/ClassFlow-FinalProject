@@ -1,0 +1,23 @@
+{% set choices = [('yes','😊','I understand'),('partly','🤔','Not completely'),('lost','😕',"I'm confused")] %}
+{% if page == 'detail' %}
+<section id="feedback" class="card understanding" data-results="{{ url_for('understanding_results',code=lesson.code) }}">
+  <h2>Class understanding</h2>
+  <p class="muted" role="status">Loading responses…</p>
+  {% for key,emoji,label in choices %}
+  <div class="level" data-level="{{ key }}">
+    <span>{{ label }}</span><strong>0%</strong>
+    <progress aria-label="{{ label }}" max="100" value="0"></progress>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<section class="card understanding" data-vote="{{ url_for('understanding',code=lesson.code) }}" data-csrf="{{ session.csrf }}">
+  <h2>How well did you understand this topic?</h2>
+  <div class="responses">
+    {% for key,emoji,label in choices %}
+    <button type="button" data-level="{{ key }}" aria-pressed="false"><span aria-hidden="true">{{ emoji }}</span>{{ label }}</button>
+    {% endfor %}
+  </div>
+  <p role="status" class="muted">Choose an answer. You can change it at any time during class.</p>
+</section>
+{% endif %}

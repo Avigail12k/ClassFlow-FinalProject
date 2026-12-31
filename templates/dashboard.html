@@ -1,0 +1,128 @@
+{% set overview = section == 'overview' %}
+{% set titles = {'courses':'Courses','attendance':'Attendance','polls':'Live polls','assignments':'Assignments'} %}
+{% set hints = {'courses':'Choose a session to manage its roster and classroom tools.', 'attendance':'Choose a session to review attendance or download its records.', 'polls':'Choose a session to run a poll or review quiz results.', 'assignments':'Choose a session to set homework and review submissions.'} %}
+<header class="page-heading {{ 'welcome' if overview else 'directory' }}">
+  <div>
+    {% if overview %}
+    <h1>Welcome back{% if profile.name != 'Lecturer' %}, <bdi>{{ profile.name }}</bdi>{% endif %}!</h1>
+    <p>{{ 'Pick up where you left off or start a new class.' if lessons else 'Start a class to invite students and take attendance.' }}</p>
+    {% else %}
+    <h1>{{ titles[section] }}</h1><p>{{ hints[section] }}</p>
+    {% endif %}
+    <button class="primary-action" type="button" data-start hidden>{{ icon('plus') }} Start a Class</button> <a class="button secondary" href="{{ url_for('directory') }}">Manage courses</a>
+  </div>
+  {% if overview %}<img src="{{ url_for('static',filename='study.svg') }}" alt="" width="320" height="164">{% endif %}
+</header>
+{% if overview %}
+<section class="metrics" aria-label="Session overview">
+  {{ stat('Total sessions', lessons|length, 'library') }}
+  {{ stat('Open now', lessons|selectattr('is_open')|list|length, 'radio') }}
+  {{ stat('Total check‑ins', lessons|sum(attribute='attendance_count'), 'user-check') }}
+</section>
+
+{% endif %}
+<section id="start-session" class="card">
+  <header class="page-heading">
+    <h2 id="start-title">Start a session</h2>
+    <button class="icon-button" type="button" data-dismiss aria-label="Close dialog" hidden>{{ icon('x') }}</button>
+  </header>
+  <p class="muted" id="start-help">Attendance opens immediately. Manage rosters and scheduled sessions in <a href="{{ url_for('directory') }}">Courses</a>.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {% if active_courses %}
+    <label>Course<select name="course"><option value="">Standalone session</option>
+      {% for c in active_courses %}<option value="{{ c.id }}">{{ c.name }} · {{ c.course_code }} · {{ c.semester }}</option>{% endfor %}
+    </select></label>
+    {% endif %}
+    <label for="title">Class name</label>
+    <input id="title" name="title" placeholder="e.g. Linear Algebra" required maxlength="120" aria-describedby="start-help">
+    <div class="form-actions">
+      <button type="button" class="secondary" data-dismiss hidden>Cancel</button>
+      <button type="submit" class="primary-action">{{ icon('plus') }} Start session</button>
+    </div>
+  </form>
+</section>
+
+{% if overview %}
+  {% set empty_courses=active_courses|rejectattr('total')|list %}
+  {% if empty_courses %}
+  <h2>Courses awaiting a first session</h2>
+  <div class="course-grid">
+    {% for c in empty_courses %}
+    <a class="card catalog-item cover-{{ c.color }}" href="{{ url_for('course',key=c.id) }}"><strong>{{ c.course_code }} · {{ c.semester }}</strong><h3>{{ c.name }}</h3>Open course {{ icon('arrow-up-right') }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endif %}
+<section class="course-directory" aria-labelledby="sessions">
+  <div class="list-heading">
+    <h2 id="sessions">Class sessions</h2>
+    {% if lessons %}
+    <div class="finder" hidden>
+      <label class="search-field">{{ icon('search') }}<span class="visually-hidden">Find a session</span>
+        <input type="search" id="session-search" placeholder="Class name or code">
+      </label>
+      <label class="select-field">{{ icon('list-filter') }}<span class="visually-hidden">Session status</span>
+        <select id="session-status"><option value="">All statuses</option><option>Open</option><option>Closed</option><option>Planned</option></select>
+        {{ icon('chevron-down') }}
+      </label>
+      <button type="button" class="secondary" id="reset-search" hidden>Clear</button>
+    </div>
+    {% endif %}
+  </div>
+  {% if lessons %}
+  <p class="visually-hidden" role="status" id="matches"></p>
+  <div class="course-grid">
+    {% for group in courses %}
+    <article class="course-card card tone-{{ loop.index0 % 3 }}{% if group[0].course_id %} cover-{{ group[0].color }}{% endif %}">
+      <header>
+        <span class="icon-tile">{{ icon(loop.cycle('book-open','graduation-cap','library')) }}</span>
+        <span>{{ group|length }} {{ 'session' if group|length == 1 else 'sessions' }}</span>
+      </header>
+      <h3 dir="auto">{% if group[0].course_id %}<a href="{{ url_for('course',key=group[0].course_id) }}">{{ group[0].course_name }}</a>{% else %}{{ group[-1].title }}{% endif %}</h3>
+      {% for lesson in group %}
+        {% set link = url_for('detail', code=lesson.code) %}
+        {% if section == 'attendance' %}{% set link = link ~ '#attendance' %}
+        {% elif section == 'polls' %}{% set link = url_for('quizzes.manage',code=lesson.code) %}
+        {% elif section == 'assignments' %}{% set link = url_for('teaching',code=lesson.code) ~ '#set-homework-assignment' %}{% endif %}
+        <a class="meeting" data-session="{{ group[0].course_name or group[-1].title }} {{ group[0].course_code or '' }} {{ lesson.title }} {{ lesson.code }}" href="{{ link }}">
+          {% if group|length == 1 and not group[0].course_id %}<span class="visually-hidden">{{ lesson.title }}</span>{% endif %}
+          {% if group|length > 1 or group[0].course_id %}<bdi>{{ lesson.title }}</bdi>{% endif %}
+          <span class="meeting-line"><code>{{ lesson.code }}</code><span class="status {{ 'open' if lesson.is_open else '' }}">{{ 'Open' if lesson.is_open else 'Closed' if lesson.started else 'Planned' }}</span></span>
+          <span class="meeting-line"><span class="check-ins">{{ icon('users') }} {{ lesson.attendance_count }} {{ 'check-in' if lesson.attendance_count == 1 else 'check-ins' }}</span>{{ icon('arrow-up-right') }}</span>
+        </a>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+  <div class="empty" id="no-matches" hidden>
+    <span class="icon-tile">{{ icon('search-x') }}</span>
+    <h3>No matching sessions</h3>
+    <p>Try a different class name or join code.</p>
+    <button type="button" class="secondary" id="clear-filters">Clear filters</button>
+  </div>
+  {% else %}
+  <div class="empty">
+    <span class="icon-tile">{{ icon('calendar-plus') }}</span>
+    <h3>No sessions yet</h3>
+    <p>Start a session, enroll your students and share the QR code to take attendance.</p>
+    <button type="button" class="secondary" data-start hidden>{{ icon('plus') }} Create your first session</button>
+  </div>
+  {% endif %}
+</section>
+{% if overview and lessons %}
+<div class="pulse">
+  <section class="card">
+    <h2>{{ icon('radio') }} Active sessions</h2>
+    {% for meeting in lessons if meeting.is_open %}
+    <a class="event" href="{{ url_for('detail',code=meeting.code) }}"><bdi>{{ meeting.title }}</bdi><code>{{ meeting.code }}</code>{{ icon('chevron-right') }}</a>
+    {% else %}<p class="muted">No sessions are open. Start a class to accept check-ins.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>{{ icon('history') }} Recent activity</h2>
+    {% for event in activity %}
+    <a class="event" href="{{ url_for('detail',code=event.code) }}#{{ event.kind }}"><span>{{ 'Student checked in' if event.kind=='attendance' else 'Feedback received' }}<small dir="auto">{{ event.title }} · {{ event.code }}</small></span><small>{{ event.at_time|israel_time('%d %b, %H:%M') }}</small></a>
+    {% else %}<p class="muted">Check-ins and feedback will appear here as students participate.</p>{% endfor %}
+  </section>
+</div>
+{% endif %}

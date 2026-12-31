@@ -1,0 +1,29 @@
+.qa{max-width:880px;margin:22px auto;overflow-wrap:anywhere}
+.qa header,.qa .filters,.qa .filters form,.qa .choice,.qa .by,.qa .choice label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qa header,.qa .filters{justify-content:space-between;margin:20px 0}
+.qa header h1,.qa label,.qa form,.qa .by,.qa .response p{margin:0}
+.qa #connection,.qa .by strong{font-size:13px;font-weight:650;border-radius:20px;background:#eee9ff;color:#594193;padding:6px 12px}
+.qa #connection:before{content:"";display:inline-block;width:8px;height:8px;background:#418969;border-radius:50%;margin-right:7px}
+.qa #connection.off:before{background:#d66d49}
+.qa .ask{background:linear-gradient(115deg,#fff0f6,#f1edff 55%,#e4f3ff)}
+.qa .choice{margin-top:14px}
+.qa .choice label{font-size:14px;cursor:pointer;gap:5px}
+.qa input[type=radio]{width:18px;height:18px;margin:0;accent-color:#6445ad}
+.qa select,.qa button{width:auto;margin:0;min-height:42px;padding:9px 14px;font-size:14px}
+.qa textarea{width:100%;resize:vertical;margin:10px 0;background:white}
+.qa .question{margin:16px 0;border:1px solid #e3def2}
+.qa .featured{border:2px solid #a287e6;background:linear-gradient(120deg,#fff6fb,#f4f0ff)}
+.qa .by{color:#655b7f;font-size:14px}
+.qa .by bdi{font-weight:700}
+.qa .by .done{background:#dcf6ed;color:#22624e}
+.qa .question-text,.qa .response p,.qa #reply-question{white-space:pre-wrap;line-height:1.55}
+.qa .question-text{font-weight:600;font-size:18px}
+.qa .response{padding:16px;border-radius:14px;background:#edf5ff;color:#343766}
+.qa .response b{font-size:13px;color:#504694}
+.qa .votes{color:#61459e;font-size:14px;margin-right:auto}
+.qa button[aria-pressed=true]{background:#6045a4;color:white}
+.qa dialog{width:min(540px,94vw);padding:24px;border:0;border-radius:22px;color:#292544}
+.qa dialog::backdrop{background:#24193766}
+.qa #reply-question{max-height:22vh;overflow:auto}
+.qa #qa-status:empty{display:none}
+@media(max-width:560px){.qa .choice button{flex:auto}.qa .votes{width:100%}.qa .choice label{width:100%}.qa .card{padding:16px}.qa header h1{font-size:26px}}

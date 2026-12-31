@@ -1,0 +1,94 @@
+{% macro modal(id, title, action, submit) %}
+<dialog id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <form method="post" {% if action == 'import' %}enctype="multipart/form-data"{% endif %}>
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="hidden" name="action" value="{{ action }}">
+    <input type="hidden" name="member">
+    <h2 id="{{ id }}-title">{{ title }}</h2>
+    {{ caller() }}
+    <div class="actions">
+      <button type="button" class="secondary" data-cancel>Cancel</button>
+      <button class="{{ 'danger-outline' if action=='remove' else '' }}">{{ submit }}</button>
+    </div>
+  </form>
+</dialog>
+{% endmacro %}
+
+<div class="roster">
+  <header>
+    <div><h2>Students</h2></div>
+    <div class="actions">
+      {% if people %}<button class="secondary" data-open="defaults">Save as default roster</button>{% endif %}
+      <button class="secondary" data-open="upload">↑ Import CSV</button>
+      <button data-open="student">＋ Add student</button>
+    </div>
+  </header>
+  <section class="summary" aria-label="Course statistics">
+    <div><span>Enrolled</span><strong>{{ people|length }}</strong></div>
+    {% if not course %}<div><span>Here this session</span><strong>{{ here }}</strong></div>{% endif %}
+    <div><span>Course attendance</span><strong>{{ rate|string + '%' if rate is not none else '—' }}</strong></div>
+  </section>
+  <div class="session-line">
+    <span>Open sessions count toward attendance. Rates update as students check in.</span>
+    {% if not course %}<button data-open="next" class="secondary">＋ New session</button>{% endif %}
+  </div>
+  {% if people %}
+  <div class="filters">
+    <label>Search students<input type="search" id="student-search" placeholder="Name, student ID or email"></label>
+    <label {% if course %}hidden{% endif %}>This session<select id="student-filter"><option value="">All students</option><option value="yes">Present</option><option value="no">Not checked in</option></select></label>
+  </div>
+  <p class="muted" id="result-count" role="status"></p>
+  <div class="student-list">
+  <table aria-label="Course students">
+    <thead><tr><th>Student</th><th>Student ID</th>{% if not course %}<th>This session</th>{% endif %}<th>Attendance</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for person in people %}
+      <tr data-member="{{ person.id }}" data-here="{{ 'yes' if person.here else 'no' }}">
+        <td><div class="identity"><span aria-hidden="true">{{ person.name[:1]|upper or '•' }}</span>
+          <div><strong dir="auto" data-name>{{ person.name }}</strong><small data-email>{{ person.email }}</small></div></div></td>
+        <td data-id>{{ person.student_id }}</td>
+        {% if not course %}<td><span class="presence {{ 'present' if person.here else '' }}">{{ 'Present' if person.here else ('Pending' if lesson.is_open else 'Absent') if person.history|selectattr('code','equalto',lesson.code)|list else 'Not enrolled' }}</span></td>{% endif %}
+        <td><button class="history-link" data-open="history-{{ person.id }}">{{ person.rate|string + '%' if person.rate is not none else '—' }} · History</button></td>
+        <td><div class="row-actions"><button data-open="student">Edit</button><button data-open="remove">Remove</button></div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <section class="empty" id="no-results" hidden>No matching students. <button class="secondary" id="clear-filter">Clear filters</button></section>
+  {% else %}
+  <section class="empty"><h2>Build your course roster</h2><p>Add a student or import a CSV to enable email check-in for this course. Start a new session here to reuse this roster.</p></section>
+  {% endif %}
+  {% for person in people %}
+  <dialog id="history-{{ person.id }}" aria-label="Attendance history">
+    <p class="eyebrow">ATTENDANCE HISTORY</p><h2 dir="auto">{{ person.name or person.email }}</h2>
+    <p>{{ person.present }} of {{ person.history|length }} sessions attended</p>
+    {% for item in person.history %}
+    <article><a href="{{ url_for('detail',code=item.code) }}">{{ item.title }} · {{ item.code }}</a>
+      <small>{{ item.checked_in_at|israel_time if item.checked_in_at else ('Pending' if item.is_open else 'Absent') }}</small></article>
+    {% else %}<p>No eligible sessions yet.</p>{% endfor %}
+    <button data-cancel>Close</button>
+  </dialog>
+  {% endfor %}
+  {% call modal('student','Add student','add','Save student') %}
+    <label>Student name<input name="name" dir="auto" required maxlength="100"></label>
+    <label>Student ID<input name="student_id" required maxlength="40" placeholder="Keep leading zeros"></label>
+    <label>Academic email<input type="email" name="email" required maxlength="254"></label>
+    <p>Changes apply to this course only.</p>
+  {% endcall %}
+  {% call modal('remove','Remove student?','remove','Remove student') %}
+    <p><strong data-target></strong> will lose check-in access for this course. Previous attendance and other courses stay unchanged.</p>
+  {% endcall %}
+  {% call modal('defaults','Save as default roster?','defaults','Save default') %}
+    <p>Use these {{ people|length }} students for all new courses and classes across this application. This replaces the previous default list. Existing course edits and removals are preserved.</p>
+  {% endcall %}
+  {% call modal('upload','Import students','import','Import students') %}
+    <p>Choose a UTF-8 CSV with three columns. Duplicate IDs or emails cancel the whole import.</p>
+    <a href="{{ url_for('static',filename='roster-template.csv') }}" download>Download CSV template</a>
+    <label>CSV file<input type="file" name="file" accept=".csv" required></label>
+  {% endcall %}
+  {% call modal('next','New course session','start','Start session') %}
+    <p>Everyone currently enrolled will be included. Previous sessions stay unchanged.</p>
+    <label>Session name<input name="title" required maxlength="120" value="{{ lesson.title }}"></label>
+  {% endcall %}
+</div>

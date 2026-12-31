@@ -1,0 +1,25 @@
+﻿{% if not lesson.is_open %}<p class="notice">This lecture is closed. {{ 'You can still reply and moderate.' if teacher else 'Questions and votes are closed. Lecturer replies still update here.' }}</p>{% endif %}
+<h2>{{ 'Archived questions' if archived else 'Questions' }} <span class="count">{{ questions|length }}</span></h2>
+{% for q in questions %}
+<article class="card question {{ 'featured' if q.highlighted else '' }}" id="q-{{ q.id }}">
+  <div class="by"><bdi>{{ q.display_name or 'Anonymous' }}</bdi><time datetime="{{ q.created_at }}">{{ q.created_at|israel_time('%d %b · %H:%M') }}</time>
+  {% if q.highlighted %}<strong>★ Important</strong>{% endif %}
+  {% if q.answered %}<strong class="done">✓ Answered</strong>{% endif %}</div>
+  <p class="question-text" dir="auto">{{ q.body }}</p>
+  {% if q.reply %}<div class="response"><b>Lecturer response</b><p dir="auto">{{ q.reply }}</p></div>{% endif %}
+  <form method="post" class="choice">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="question" value="{{ q.id }}">
+    {% if teacher or not lesson.is_open %}<b class="votes">↑ {{ q.votes }} upvote{{ '' if q.votes==1 else 's' }}</b>
+    {% else %}<button class="secondary" name="action" value="{{ 'unvote' if q.voted else 'vote' }}" aria-pressed="{{ 'true' if q.voted else 'false' }}">↑ {{ q.votes }} · {{ 'Upvoted' if q.voted else 'Upvote' }}</button>{% endif %}
+    {% if teacher %}
+      {% if archived %}<button name="action" value="restore">Restore</button>
+      {% else %}
+      <button type="button" data-reply="{{ q.id }}">{{ 'Edit answer' if q.reply else 'Reply' }}</button>
+      <button class="secondary" name="action" value="{{ 'reopen' if q.answered else 'answer' }}">{{ 'Reopen' if q.answered else 'Mark answered' }}</button>
+      <button class="secondary" name="action" value="{{ 'unhighlight' if q.highlighted else 'highlight' }}">{{ 'Remove highlight' if q.highlighted else 'Highlight' }}</button>
+      <button class="secondary" name="action" value="archive">Archive</button>
+      {% endif %}
+    {% endif %}
+  </form>
+</article>
+{% else %}<section class="empty">{{ 'No archived questions.' if archived else 'No questions yet.' }}</section>{% endfor %}

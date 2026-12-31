@@ -1,0 +1,21 @@
+{% set class_url = url_for('detail',code=lesson.code) %}
+{% set work_url = url_for('teaching',code=lesson.code) %}
+<div class="course-heading">
+  <a class="text-action" href="{{ url_for('course', key=lesson.course_id,tab='sessions') if lesson.course_id else url_for('directory') }}">{{ icon('chevron-left') }} {{ lesson.course_name or 'Courses' }}</a>
+  <div class="course-title">
+    <h1 dir="auto">{{ lesson.title }}</h1>
+    <span class="status {{ 'open' if lesson.is_open else '' }}">{{ 'Open' if lesson.is_open else 'Closed' if lesson.started else 'Planned' }}</span>
+    <code>{{ lesson.code }}</code>
+  </div>
+  {% if lesson.starts_at %}<p>{{ lesson.starts_at|replace('T',' · ') }} · Israel time</p>{% endif %}
+</div>
+<nav class="course-tabs" aria-label="Course tools">
+  {{ nav('Overview','layout-dashboard',class_url,page=='detail') }}
+  {{ nav('Attendance','clipboard-check',class_url ~ '#attendance') }}
+  {{ nav('Students','users',url_for('students',code=lesson.code),page=='students') }}
+  {{ nav('Polls','radio',url_for('quizzes.manage',code=lesson.code),page.startswith('quiz_')) }}
+  {{ nav('Summaries','book-open',work_url,page in ['teaching','teaching_task']) }}
+  {{ nav('Assignments','clipboard-list',work_url ~ '#set-homework-assignment') }}
+  {{ nav('Q&A','message-circle',url_for('manage_questions',code=lesson.code),page=='questions') }}
+  {{ nav('Feedback','message-square',class_url ~ '#feedback') }}
+</nav>

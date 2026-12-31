@@ -1,0 +1,23 @@
+<div class="settings">
+  <a class="back" href="{{ url_for('dashboard') }}">← Dashboard</a>
+  <h1>Account settings</h1>
+  <section class="card">
+    <div class="identity-line"><span class="avatar">{{ profile.initials }}</span>
+      <div><h2 dir="auto">{{ profile.name }}</h2><small dir="auto">{{ profile.department or 'Lecturer' }}</small></div>
+    </div>
+    <p>Everyone using the shared lecturer login can see and edit this profile. Students cannot see it.</p>
+    <form method="post" data-busy="Saving…" novalidate>
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      {% for key, label, limit in [('name','Display name',60), ('email','Academic email',254), ('department','Department',90)] %}
+      <label for="{{ key }}">{{ label }}{% if key != 'name' %} <small>(optional)</small>{% endif %}</label>
+      <input id="{{ key }}" name="{{ key }}" type="{{ 'email' if key == 'email' else 'text' }}" maxlength="{{ limit }}" value="{{ values[key] }}" dir="auto"
+        {% if key=='name' %}required{% endif %} aria-invalid="{{ 'true' if key in errors else 'false' }}" aria-describedby="{{ key }}-error">
+      <div class="field-error" id="{{ key }}-error" role="alert">{{ errors.get(key,'') }}</div>
+      {% endfor %}
+      <p>Academic email is for your profile only. It does not change sign-in or the address that sends attendance codes.</p>
+      <div class="actions"><button type="submit"><span>Save changes</span></button><a class="button secondary" href="{{ url_for('dashboard') }}">Cancel</a></div>
+      <span role="status"></span>
+    </form>
+  </section>
+  <a href="{{ url_for('email_setup') }}">Email verification setup ↗</a>
+</div>
