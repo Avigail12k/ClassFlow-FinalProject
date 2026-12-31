@@ -11,6 +11,7 @@
     {{ nav('Overview','layout-dashboard',url_for('dashboard'),section == 'overview') }}
     {{ nav('Courses','library',url_for('directory'),section == 'courses') }}
     {{ nav('Attendance','clipboard-check',url_for('dashboard',view='attendance'),section == 'attendance') }}
+    {{ nav('Attendance Analytics','presentation',url_for('analytics'),section == 'analytics') }}
     {{ nav('Live polls','radio',url_for('dashboard',view='polls'),section == 'polls' or page.startswith('quiz_')) }}
     {{ nav('Lesson summaries','book-open',url_for('lesson_summaries'),page in ['summaries','summary']) }}
     {{ nav('Assignments','clipboard-list',url_for('dashboard',view='assignments'),section == 'assignments') }}

@@ -675,6 +675,8 @@ def create_app(test_config=None):
     register_profile(app, repo, lecturer_only)
     import courses
     courses.register(app, repo, lecturer_only)
+    import attendance_analytics
+    attendance_analytics.register(app, repo, lecturer_only)
     from students import register_students
     register_students(app, repo, lecturer_only, lesson_or_404)
     register_quizzes(app, repo, lecturer_only, lesson_or_404, student_url)

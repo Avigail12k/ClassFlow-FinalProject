@@ -9,7 +9,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% if page == "detail" %}<noscript><meta http-equiv="refresh" content="10"></noscript>{% endif %}
-  <title>Classroom | {{ 'Lesson summaries' if page in ['summary', 'summaries'] else 'Account settings' if page == 'account' else 'Dashboard' if page == 'dashboard' else 'Attendance' }}</title>
+  <title>Classroom | {{ 'Attendance Analytics' if page == 'analytics' else 'Lesson summaries' if page in ['summary', 'summaries'] else 'Account settings' if page == 'account' else 'Dashboard' if page == 'dashboard' else 'Attendance' }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='workspace3') }}">
   <link rel="stylesheet" href="{{ url_for('static',filename='system.css',v='3') }}">
   {% if page=='questions' %}
@@ -31,6 +31,10 @@
   {% endif %}
   <link rel="stylesheet" href="/static/pastel.css">
   <link rel="stylesheet" href="{{ url_for('static',filename='courses.css') }}">
+  {% if page=='analytics' %}
+  <link rel="stylesheet" href="{{ url_for('static',filename='analytics.css') }}">
+  <script defer src="{{ url_for('static',filename='analytics.js') }}"></script>
+  {% endif %}
 </head>
 <body class="{{ 'lecturer-view' if session.get('lecturer') else 'student-view' }} page-{{ page }}">
   <div class="app-shell">
@@ -50,7 +54,7 @@
         <a class="text-action" href="{{ url_for('login') }}">Lecturer login {{ icon('arrow-up-right') }}</a>
       {% endif %}
     </header>
-    <main id="content" tabindex="-1" class="{{ 'wide' if page in ['directory','course','dashboard', 'detail', 'home', 'account', 'students', 'summaries', 'summary'] else 'narrow' }}">
+    <main id="content" tabindex="-1" class="{{ 'wide' if page in ['analytics','directory','course','dashboard', 'detail', 'home', 'account', 'students', 'summaries', 'summary'] else 'narrow' }}">
     {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ category }}" role="alert">{{ message }}</div>{% endfor %}
     {% if page in ['course','students'] and course %}
       {% include 'course_header.html' %}
@@ -59,6 +63,8 @@
     {% endif %}
     {% if page=='questions' %}
       {% include 'questions.html' %}
+    {% elif page=='analytics' %}
+      {% include 'analytics.html' %}
     {% elif page in ['course','course_form','assign','directory'] %}
       {% include 'courses.html' %}
     {% elif page == 'students' %}

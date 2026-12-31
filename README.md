@@ -12,7 +12,8 @@ This comparison uses the [Exercise 2 application](https://github.com/tamargord/e
 | --- | --- | --- |
 | Course organization | Lecturers managed individual class sessions. | Group sessions by course and semester. Schedule classes, search courses, and archive or restore a course without losing its history. |
 | Student lists | Check-in used a shared class email list. | Manage a roster for each course, import students from CSV and reuse a default roster. Each session keeps its own membership history. |
-| Attendance | Lecturers could view a session's check-ins and download a CSV. | See the course average, weekly trends and students below 75% attendance. Each session still has its own records and export. |
+| Attendance | Lecturers could view a session's check-ins and download a CSV. | Compare courses, explore weekly and monthly trends, and set a minimum per course. Export filtered CSV or PDF reports. |
+| Student follow-up | Lecturers reviewed check-ins one session at a time. | See consecutive absences, declining attendance and students near or below the minimum. Open a student's history to review the individual lectures. |
 | Dashboard | Lecturers opened individual sessions to review activity. | See total sessions, open sessions and cumulative check-ins. Search by title or code and filter by status. |
 | Teaching materials | Lecturers could prepare lesson summaries and review homework. | Publish summaries and announcements to students and add optional assignment deadlines to their calendars. |
 
@@ -27,7 +28,7 @@ This comparison uses the [Exercise 2 application](https://github.com/tamargord/e
 
 ### Example of the new attendance workflow
 
-Open **Courses → select a course → Attendance**. If a student attended three of five eligible closed sessions, the lecturer sees **60%** and the student appears on the follow-up list. A student who attended three of four is at **75%** and stays off the list. Sessions before a student joined the roster do not count against them.
+Open **Courses → select a course → Attendance**. With the default 75% minimum, if a student attended three of five eligible closed sessions, the lecturer sees **60%** and the student appears on the follow-up list. A student who attended three of four is at **75%** and meets the minimum. The analytics dashboard flags this student as near the minimum. Sessions before a student joined the roster do not count against them.
 
 ### Design, security and data
 
@@ -45,9 +46,30 @@ QR check-in, email verification, location checks, CSV export, private feedback, 
 
 Sign in with the private lecturer password. Keep credentials outside the repository.
 
+### Attendance Analytics
+
+Exercise 2 exported one attendance list per session. The **Attendance Analytics** sidebar page connects closed lectures across named courses and semesters. Lecturers can also open it from **Courses → Attendance**. Assign standalone sessions to a course to include them. The original session view and CSV remain available.
+
+1. **Choose a scope.** Filter by course, semester, student name or ID, inclusive dates, status, percentage range and minimum consecutive absences. Apply filters to update the cards, charts, tables and downloads. **Reset filters** returns to all courses.
+2. **Compare courses.** Select a course in the comparison table. Expand its settings to change the minimum, warning range and absence alert. With the defaults, below 75% is red, 75% to under 80% is orange and 80% or higher is green. No eligible lectures means no rate or warning.
+3. **Review trends.** Switch between Sunday-based weeks, calendar months and a lecture-by-lecture semester view. Hover over a point or expand the values below the chart. The dashed line weights each course minimum by eligible check-ins. Weekly change compares the latest two weeks with eligible records inside the selection, in percentage points.
+4. **Follow up.** Three consecutive missed eligible lectures trigger an alert by default. A decline means the latest half of at least four eligible lectures has a lower attendance rate than the earliest half. For odd counts the middle lecture is skipped. Each course is evaluated separately. These indicators never change grades or attendance.
+5. **Open a student.** Select a name to see that student's full history across named courses, including check-in times, individual trends and course totals. Matching requires both the same student ID and email, ignoring case. This opens a fresh view without the previous filters.
+6. **Download reports.** Select CSV or PDF for the current view. Select a semester for a semester report, a course for a class report, or **Below minimum** for active students below their course requirement. Individual downloads include lecture history. CSV uses UTF-8 and prefixes formula-like values and leading-zero numeric IDs with an apostrophe for spreadsheet safety. Store downloaded student records privately.
+
+#### Calculation and storage
+
+Attendance equals recorded eligible check-ins divided by eligible student–lecture pairs. A lecture must have started and closed. Open lectures still accept check-ins in the live session view and contribute neither absences nor attendance to analytics until closed. Reopening temporarily removes a lecture from analytics. The existing session roster determines eligibility. A student who joins later is not counted against earlier rosters.
+
+Unfiltered historical rates retain former members' eligible records. Enrollment, follow-up, status filters and alert counts use active students. Headcounts count the same ID and email once across courses. Individual filters limit lecture counts to sessions with matching eligible members. Undated classes use session order before dated records and are excluded from date filters and calendar charts.
+
+Startup adds three integer columns to SQLite's `courses` table if missing. The defaults are `minimum=75`, `warning=5` percentage points and `streak=3` lectures. No attendance rows are rewritten. Reports are generated in memory using `fpdf2` and `uharfbuzz`. Install the updated requirements and provide Arial on Windows or DejaVu Sans on Linux for Hebrew PDF text. Without a supported font the PDF falls back to Latin-1. CSV retains Unicode.
+
+Run `python -m unittest discover` and `python browser_analytics.py` for automated verification. The browser check uses Edge and disposable test records at desktop, tablet and mobile widths.
+
 ### Semester attendance
 
-Open **Courses → select a course → Attendance** for the lecturer overview. The average divides recorded roster check-ins by expected check-ins across closed, previously opened sessions. Historical rosters preserve earlier attendance when enrollment changes. The follow-up list shows active students below 75% of their own eligible sessions, lowest first. Students with no eligible sessions are excluded from follow-up.
+Open **Courses → select a course → Attendance** for the lecturer overview. The average divides recorded roster check-ins by expected check-ins across closed, previously opened sessions. Historical rosters preserve earlier attendance when enrollment changes. The follow-up list shows active students below the configured minimum (75% by default) for their own eligible sessions, lowest first. Students with no eligible sessions are excluded from follow-up.
 
 The chart shows weeks with roster data, starting Sunday. Expand the breakdown for counts and dates. Sessions use their scheduled date or, for new unscheduled sessions, the first day attendance opened in Israel. The app adds a nullable first_open_date column automatically. Older undated sessions contribute to totals only.
 

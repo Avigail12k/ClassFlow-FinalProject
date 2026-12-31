@@ -1,6 +1,7 @@
 ﻿{% macro pct(rate) %}{{ '%g'|format(rate) }}%{% endmacro %}
 <section class="card semester-report" aria-labelledby="semester-title">
   <h2 id="semester-title">Attendance overview</h2>
+  <a href="{{ url_for('analytics',course=course.id) }}">Attendance Analytics and reports →</a>
   <p class="muted"><bdi>{{ course.name }}</bdi> · {{ course.semester }} · Closed sessions only</p>
   <dl>
     <div><dt>Students</dt><dd>{{ enrolled }}</dd></div>
@@ -36,12 +37,12 @@
     {% endif %}
     {% if attendance.undated %}<p>Sessions without dates ({{ attendance.undated }}) count toward totals only.</p>{% endif %}
     <h3>Students with low attendance</h3>
-    <p class="muted">Active students below 75% of their rostered sessions</p>
+    <p class="muted">Active students below {{ course.minimum }}% of their rostered sessions</p>
     {% for p in attendance.low %}
     <div class="low-row">
       <bdi>{{ p.name }}</bdi> ({{ p.hits }}/{{ p.total }}) <strong>{{ pct(p.rate) }}</strong>
       <progress aria-label="{{ p.name }} attendance" max="100" value="{{ p.rate }}"></progress>
     </div>
-    {% else %}<p>No students below 75%.</p>{% endfor %}
+    {% else %}<p>No students below {{ course.minimum }}%.</p>{% endfor %}
   {% endif %}
 </section>

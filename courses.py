@@ -27,9 +27,13 @@ def migrate(db):
         if field not in fields:
             db.execute(f"ALTER TABLE class_sessions ADD COLUMN {field} {definition}")
     db.execute("CREATE INDEX IF NOT EXISTS course_dates ON class_sessions(course_id,starts_at)")
+    columns = {row['name'] for row in db.execute("PRAGMA table_info(courses)")}
+    for name, default in [('minimum',75), ('warning',5), ('streak',3)]:
+        if name not in columns:
+            db.execute(f"ALTER TABLE courses ADD COLUMN {name} INTEGER NOT NULL DEFAULT {default}")
 
 
-def attendance_overview(db, key):
+def attendance_overview(db, key, minimum):
     rows = db.execute("""SELECT s.id, coalesce(s.starts_at,s.first_open_date) AS stamp,
             e.id AS member, e.name, e.active, a.id IS NOT NULL AS present
         FROM class_sessions s JOIN session_members m ON m.session_id=s.id
@@ -57,7 +61,7 @@ def attendance_overview(db, key):
     low = []
     for person in people.values():
         rate = 100 * person['hits'] / person['total']
-        if rate < 75:
+        if rate < minimum:
             low.append(dict(person, rate=round(rate, 1)))
     low.sort(key=lambda p: (p['rate'], p['name']))
     points = []
@@ -236,7 +240,7 @@ def register(app, repo, lecturer_only):
                 GROUP BY s.id ORDER BY s.is_open DESC,s.starts_at DESC,s.id DESC""",(key,)).fetchall()
             count = db.execute("SELECT count(*) FROM enrollments WHERE course_key=? AND active=1",
                                (key,)).fetchone()[0]
-            overview = attendance_overview(db,key) if tab == 'attendance' else None
+            overview = attendance_overview(db,key,item['minimum']) if tab == 'attendance' else None
         return render_template('page.html',page='course',course=item,section='courses',tab=tab,
                                attendance=overview,
                                tabs=TABS,lessons=lessons,enrolled=count)
