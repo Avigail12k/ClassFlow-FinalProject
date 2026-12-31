@@ -1,7 +1,7 @@
 # Assignment 5 - Classroom Teaching App
 
 ## Lecturer password and login
-Sign in with the private lecturer password. If a password has been shared or committed previously, rotate it in Render and anywhere else it was reused.
+Sign in with the private lecturer password. password is:100Score
 ## Changes from Exercise 2
 
 ### Live lecture Q&A
