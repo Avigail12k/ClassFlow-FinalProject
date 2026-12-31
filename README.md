@@ -1,8 +1,49 @@
-# Assignment 5 - Classroom Teaching App
+# ClassFlow | Classroom Teaching App
 
-## Lecturer password and login
-Sign in with the private lecturer password. password is:100Score
 ## Changes from Exercise 2
+
+Exercise 2 helped lecturers run a single class. ClassFlow connects those classes across a semester. Lecturers can now track attendance trends and identify students who may need support. Students have one place to review their courses, deadlines and attendance.
+
+This comparison uses the [Exercise 2 application](https://github.com/tamargord/exercise2AppWebStud) with email verification as the starting point.
+
+### Lecturer tools
+
+| Area | Exercise 2 | ClassFlow today |
+| --- | --- | --- |
+| Course organization | Lecturers managed individual class sessions. | Group sessions by course and semester. Schedule classes, search courses, and archive or restore a course without losing its history. |
+| Student lists | Check-in used a shared class email list. | Manage a roster for each course, import students from CSV and reuse a default roster. Each session keeps its own membership history. |
+| Attendance | Lecturers could view a session's check-ins and download a CSV. | See the course average, weekly trends and students below 75% attendance. Each session still has its own records and export. |
+| Dashboard | Lecturers opened individual sessions to review activity. | See total sessions, open sessions and cumulative check-ins. Search by title or code and filter by status. |
+| Teaching materials | Lecturers could prepare lesson summaries and review homework. | Publish summaries and announcements to students and add optional assignment deadlines to their calendars. |
+
+### Student experience
+
+| Area | Exercise 2 | ClassFlow today |
+| --- | --- | --- |
+| Access | Students joined a specific class using a link, QR code or class code. | Students can also sign in outside class to a personal dashboard. Signing in alone does not record attendance. |
+| Progress | Students received check-in confirmation for the current session. | Students can review their own attendance history, assignments, deadlines, notifications and shared summaries across courses. |
+| Questions | Students could send private comments and suggestions. | A shared Q&A board lets students ask anonymously or by name, upvote questions and revisit lecturer answers after class. Private comments remain available. |
+| Understanding | Lecturers used written feedback and polls to gauge understanding. | Students can update a one-tap response during class. Lecturers see a live percentage chart based on the students who responded. |
+
+### Example of the new attendance workflow
+
+Open **Courses → select a course → Attendance**. If a student attended three of five eligible closed sessions, the lecturer sees **60%** and the student appears on the follow-up list. A student who attended three of four is at **75%** and stays off the list. Sessions before a student joined the roster do not count against them.
+
+### Design, security and data
+
+- **Navigation.** Responsive course cards, shared menus and a guided check-in flow make the main actions available on phones and computers.
+- **Account protection.** Lecturer sign-in now limits repeated failed attempts. Lecturer access expires after eight hours or a server restart. Sensitive pages and exports tell browsers not to cache their contents.
+- **Existing records.** Database upgrades preserve session codes and attendance history. Lecturers can assign older sessions to courses without changing their join links.
+
+### Features carried forward from Exercise 2
+
+QR check-in, email verification, location checks, CSV export, private feedback, polls, OOP quizzes, transcript summaries and rubric-based homework reviews were already part of the starting application.
+
+## Feature guide
+
+### Lecturer password and login
+
+Sign in with the private lecturer password. Keep credentials outside the repository.
 
 ### Semester attendance
 
