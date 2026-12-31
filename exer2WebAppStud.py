@@ -145,9 +145,9 @@ class AttendanceRepository:
                         raise ValueError("Restore the course before adding sessions.")
                     include_defaults(db, key)
                     session_id = db.execute("""INSERT INTO class_sessions
-                        (title,code,course_key,course_id,starts_at,is_open,started)
-                        VALUES(?,?,?,?,?,?,?)""", (title,code,key,key if course else None,
-                                                   starts_at,opened,opened)).lastrowid
+                        (title,code,course_key,course_id,starts_at,is_open,started,first_open_date)
+                        VALUES(?,?,?,?,?,?,?,?)""", (title,code,key,key if course else None,
+                            starts_at,opened,opened,datetime.now(ISRAEL_TIME).date().isoformat() if opened else None)).lastrowid
                     if opened:
                         snapshot(db, session_id, key)
                 return code

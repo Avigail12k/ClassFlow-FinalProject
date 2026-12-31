@@ -1,0 +1,47 @@
+﻿{% macro pct(rate) %}{{ '%g'|format(rate) }}%{% endmacro %}
+<section class="card semester-report" aria-labelledby="semester-title">
+  <h2 id="semester-title">Attendance overview</h2>
+  <p class="muted"><bdi>{{ course.name }}</bdi> · {{ course.semester }} · Closed sessions only</p>
+  <dl>
+    <div><dt>Students</dt><dd>{{ enrolled }}</dd></div>
+    <div><dt>Average attendance</dt><dd>{{ pct(attendance.average) if attendance.average is not none else '—' }}</dd></div>
+    <div><dt>Needs attention</dt><dd>{{ attendance.low|length }}</dd></div>
+  </dl>
+  {% set points = attendance.points %}
+  {% if attendance.average is none %}
+    <p>No completed sessions with a roster yet. Close attendance after a class to see results.</p>
+  {% else %}
+    {% if points %}
+    <h3>Weekly attendance</h3>
+    <div class="trend-scroll" tabindex="0" role="region" aria-label="Weekly attendance chart">
+      <svg viewBox="0 0 640 270" role="img" aria-label="Weekly attendance rates. Exact values in weekly breakdown.">
+        {% for n in range(0,101,25) %}
+        <text x="44" y="{{ 230-2*n }}" text-anchor="end">{{ n }}%</text>
+        <path d="M54 {{ 225-2*n }}H606" stroke="currentColor" opacity=".16" stroke-dasharray="3 4"/>
+        {% endfor %}
+        <polyline fill="none" stroke="#3168cf" stroke-width="2.5" points="{% for p in points %}{{ p.x }},{{ p.y }} {% endfor %}"/>
+        {% for p in points %}
+        <circle cx="{{ p.x }}" cy="{{ p.y }}" r="5" fill="#3168cf" stroke="white">
+          <title>{{ p.start }} · {{ pct(p.rate) }} ({{ p.hits }}/{{ p.total }})</title>
+        </circle>
+        {% if loop.index0 % ((points|length + 6)//7) == 0 %}
+        <text x="{{ p.x }}" y="253" text-anchor="middle">{{ p.start.strftime('%d %b') }}</text>
+        {% endif %}
+        {% endfor %}
+      </svg>
+    </div>
+    <details><summary>Weekly breakdown · weeks starting Sunday</summary>
+      {% for p in points %}<p>{{ p.start }} · {{ p.hits }} of {{ p.total }} expected check-ins · <strong>{{ pct(p.rate) }}</strong></p>{% endfor %}
+    </details>
+    {% endif %}
+    {% if attendance.undated %}<p>Sessions without dates ({{ attendance.undated }}) count toward totals only.</p>{% endif %}
+    <h3>Students with low attendance</h3>
+    <p class="muted">Active students below 75% of their rostered sessions</p>
+    {% for p in attendance.low %}
+    <div class="low-row">
+      <bdi>{{ p.name }}</bdi> ({{ p.hits }}/{{ p.total }}) <strong>{{ pct(p.rate) }}</strong>
+      <progress aria-label="{{ p.name }} attendance" max="100" value="{{ p.rate }}"></progress>
+    </div>
+    {% else %}<p>No students below 75%.</p>{% endfor %}
+  {% endif %}
+</section>

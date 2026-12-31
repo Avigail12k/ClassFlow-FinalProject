@@ -1,7 +1,8 @@
 """Course directory and session lifecycle. Existing join codes remain permanent."""
 import secrets
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from flask import abort, flash, redirect, render_template, request, url_for
 
 COLORS = {"": "Default", "rose": "Coral", "iris": "Lavender", "sky": "Sky blue", "peach": "Peach"}
@@ -20,11 +21,52 @@ def migrate(db):
     fields = {r["name"] for r in db.execute("PRAGMA table_info(class_sessions)")}
     for field, definition in {
         "course_id": "TEXT REFERENCES courses(id) CHECK(course_id IS NULL OR course_id=course_key)",
-        "starts_at": "TEXT", "started": "INTEGER NOT NULL DEFAULT 1"
+        "starts_at": "TEXT", "started": "INTEGER NOT NULL DEFAULT 1",
+        "first_open_date": "TEXT"
     }.items():
         if field not in fields:
             db.execute(f"ALTER TABLE class_sessions ADD COLUMN {field} {definition}")
     db.execute("CREATE INDEX IF NOT EXISTS course_dates ON class_sessions(course_id,starts_at)")
+
+
+def attendance_overview(db, key):
+    rows = db.execute("""SELECT s.id, coalesce(s.starts_at,s.first_open_date) AS stamp,
+            e.id AS member, e.name, e.active, a.id IS NOT NULL AS present
+        FROM class_sessions s JOIN session_members m ON m.session_id=s.id
+        JOIN enrollments e ON e.id=m.member_id
+        LEFT JOIN attendance a ON a.session_id=s.id AND a.member_id=m.member_id
+        WHERE s.course_id=? AND s.started=1 AND s.is_open=0""", (key,))
+    people, weeks, undated = {}, {}, set()
+    total = attended = 0
+    for row in rows:
+        total += 1
+        attended += row['present']
+        if row['active']:
+            person = people.setdefault(row['member'], dict(name=row['name'], hits=0, total=0))
+            person['total'] += 1
+            person['hits'] += row['present']
+        if not row['stamp']:
+            undated.add(row['id'])
+            continue
+        day = date.fromisoformat(row['stamp'][:10])
+        sunday = day - timedelta(days=(day.weekday()+1) % 7)
+        week = weeks.setdefault(sunday, dict(hits=0, total=0))
+        week['total'] += 1
+        week['hits'] += row['present']
+
+    low = []
+    for person in people.values():
+        rate = 100 * person['hits'] / person['total']
+        if rate < 75:
+            low.append(dict(person, rate=round(rate, 1)))
+    low.sort(key=lambda p: (p['rate'], p['name']))
+    points = []
+    for i, (start, week) in enumerate(sorted(weeks.items())):
+        rate = round(100 * week['hits'] / week['total'], 1)
+        x = 320 if len(weeks) == 1 else 60 + 530*i/(len(weeks)-1)
+        points.append(dict(week, start=start, rate=rate, x=x, y=225-2*rate))
+    return dict(average=round(100*attended/total, 1) if total else None,
+                low=low, points=points, undated=len(undated))
 
 
 def get_course(db, key):
@@ -194,7 +236,9 @@ def register(app, repo, lecturer_only):
                 GROUP BY s.id ORDER BY s.is_open DESC,s.starts_at DESC,s.id DESC""",(key,)).fetchall()
             count = db.execute("SELECT count(*) FROM enrollments WHERE course_key=? AND active=1",
                                (key,)).fetchone()[0]
+            overview = attendance_overview(db,key) if tab == 'attendance' else None
         return render_template('page.html',page='course',course=item,section='courses',tab=tab,
+                               attendance=overview,
                                tabs=TABS,lessons=lessons,enrolled=count)
 
     @app.route('/lecturer/session/<code>/assign',methods=['GET','POST'])
@@ -233,7 +277,9 @@ def register(app, repo, lecturer_only):
                 if not s['started']:
                     from students import include_defaults
                     include_defaults(db,s['course_key'])
-                db.execute("UPDATE class_sessions SET is_open=1,started=1 WHERE id=?",(s['id'],))
+                db.execute("""UPDATE class_sessions SET is_open=1,started=1,
+                    first_open_date=CASE WHEN started=0 THEN ? ELSE first_open_date END WHERE id=?""",
+                    (datetime.now(ZoneInfo('Asia/Jerusalem')).date().isoformat(), s['id']))
                 db.execute("""INSERT OR IGNORE INTO session_members SELECT ?,id FROM enrollments
                     WHERE course_key=? AND active=1""",(s['id'],s['course_key']))
                 flash("Attendance is open.",'success')

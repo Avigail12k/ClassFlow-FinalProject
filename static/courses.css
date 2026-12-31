@@ -1,4 +1,18 @@
 /* Course covers and workspace controls */
+.semester-report { min-width:0; max-width:100%; margin-block:1.25rem }
+.semester-report dl { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; margin:1.4rem 0 }
+.semester-report dt { font-size:.88rem }
+.semester-report dd { margin:.35rem 0 0; font-size:1.55rem; font-weight:700 }
+.semester-report dl div:nth-child(2) dd { color:#087856 }
+.semester-report dl div:last-child dd,.low-row strong { color:#af470b }
+.semester-report h3 { margin:1.4rem 0 .45rem; font-size:1rem }
+.trend-scroll { overflow-x:auto }
+.trend-scroll svg { display:block; width:100%; min-width:490px; max-width:850px; margin:auto; fill:currentColor; font-size:14px }
+.semester-report details { padding-block:.9rem; border-bottom:1px solid #8590a642 }
+.semester-report summary { cursor:pointer }
+.low-row { margin-top:1rem; overflow-wrap:anywhere }
+.low-row strong { float:right }
+.low-row progress { display:block; width:100%; height:.5rem; margin-top:.45rem; accent-color:#705bc4 }
 .cover- { --cover:linear-gradient(120deg,#ffd1d4,#e6d9ef,#bee5fa) }
 .cover-rose { --cover:linear-gradient(130deg,#ffb5be,#ffe8ef) }
 .cover-iris { --cover:linear-gradient(130deg,#c8b7ee,#f0e8ff) }

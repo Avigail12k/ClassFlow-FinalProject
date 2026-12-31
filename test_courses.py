@@ -55,6 +55,30 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(result.status_code,302)
         return result.location
 
+    def test_attendance_overview(self):
+        path = self.create()
+        key = path.split('/')[-1]
+        url = path+'?tab=attendance'
+        self.assertIn(b'No completed sessions', self.client.get(url).data)
+        self.post(path+'?tab=students', action='add', **self.student)
+        for i, day in enumerate(['01','02','08','09','16']):
+            code = self.repo.create_session('Lecture', key, '2026-03-'+day+'T10:00')
+            sid = self.repo.find_session(code)['id']
+            if i < 3:
+                with self.repo.connect() as db:
+                    db.execute("""INSERT INTO attendance(session_id,member_id,name,student_id,checked_in_at)
+                        SELECT ?,id,name,student_id,'2026-03-01' FROM enrollments WHERE course_key=?""",(sid,key))
+            if i < 4:
+                self.repo.close(sid)
+        html = self.client.get(url).data
+        self.assertIn(b'75%', html)
+        self.assertIn(b'50%', html)
+        self.assertIn(b'No students below 75%', html)
+        self.repo.close(sid)
+        html = self.client.get(url).data
+        self.assertIn(b'Dana', html)
+        self.assertIn(b'60%', html)
+
     def test_directory(self):
         self.assertEqual(self.app.test_client().get(self.base).status_code,302)
         self.assertEqual(self.client.post(self.base+'/new').status_code,400)

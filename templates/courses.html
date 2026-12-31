@@ -84,6 +84,7 @@
 </form>
 
 {% else %}
+{% if tab=='attendance' %}{% include 'attendance_overview.html' %}{% endif %}
 {% if tab=='overview' %}
   {% if course.description %}<p class="course-description" dir="auto">{{ course.description }}</p>{% endif %}
   <section class="metrics">

@@ -4,6 +4,12 @@
 Sign in with the private lecturer password. password is:100Score
 ## Changes from Exercise 2
 
+### Semester attendance
+
+Open **Courses → select a course → Attendance** for the lecturer overview. The average divides recorded roster check-ins by expected check-ins across closed, previously opened sessions. Historical rosters preserve earlier attendance when enrollment changes. The follow-up list shows active students below 75% of their own eligible sessions, lowest first. Students with no eligible sessions are excluded from follow-up.
+
+The chart shows weeks with roster data, starting Sunday. Expand the breakdown for counts and dates. Sessions use their scheduled date or, for new unscheduled sessions, the first day attendance opened in Israel. The app adds a nullable first_open_date column automatically. Older undated sessions contribute to totals only.
+
 ### Live lecture Q&A
 
 Exercise 5 adds a shared question board to each lecture alongside the existing private comments. Checked-in students can open **Lecture Q&A** from the class page or expand the course under **My courses** in their verified dashboard. Post anonymously by default or explicitly select the displayed check-in name. Students can upvote once per question and undo their vote. Closing the lecture stops new questions and votes. Participants can return to read answers after class.
